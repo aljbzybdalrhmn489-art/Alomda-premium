@@ -1,0 +1,677 @@
+/* =========================================================================
+   Rukn Rawai Al Khaleej — luxury home blocks
+   Markup: app/components/home/luxury/*. Phones first; logical properties.
+   ========================================================================= */
+
+/* Luxury sections breathe more than the default blocks. */
+.s-block--luxury-categories,
+.s-block--luxury-products {
+  margin-block-start: var(--rk-section-space);
+}
+
+.s-block--luxury-hero {
+  margin-block-start: 0;
+
+  &:first-of-type {
+    margin-block-start: 0;
+  }
+}
+
+/* ---------- Section heading ---------- */
+.rk-heading {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  margin-block-end: clamp(1.75rem, 4vw, 3rem);
+
+  &--center {
+    align-items: center;
+    text-align: center;
+
+    .rk-heading__text {
+      align-items: center;
+    }
+  }
+
+  &__text {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    max-inline-size: 40rem;
+  }
+
+  &__title {
+    margin: 0;
+    font-family: var(--rk-font-display);
+    font-size: clamp(1.625rem, 4.4vw, 2.625rem);
+    font-weight: 500;
+    line-height: 1.25;
+    color: var(--rk-velvet);
+  }
+
+  &__subtitle {
+    margin: 0;
+    font-size: 0.9375rem;
+    line-height: 1.9;
+    color: var(--rk-muted);
+  }
+
+  &__aside {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  @media (min-width: 768px) {
+    &--start {
+      flex-direction: row;
+      align-items: flex-end;
+      justify-content: space-between;
+    }
+  }
+}
+
+/* ---------- Hero ---------- */
+.rk-hero {
+  position: relative;
+  overflow: hidden;
+  padding-block: clamp(1.25rem, 4vw, 4rem) clamp(2.5rem, 6vw, 5rem);
+  background:
+    radial-gradient(120% 80% at 85% 10%, var(--rk-rose-soft) 0%, transparent 55%),
+    linear-gradient(180deg, var(--rk-ivory) 0%, #fbf9f7 100%);
+
+  &__inner {
+    display: grid;
+    gap: 2rem;
+    align-items: center;
+
+    @media (min-width: 1024px) {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+      gap: clamp(2.5rem, 6vw, 6rem);
+    }
+  }
+
+  /* Phones: photo first, text after. */
+  &__copy {
+    order: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1.25rem;
+
+    @media (min-width: 1024px) {
+      order: 1;
+      gap: 1.5rem;
+    }
+  }
+
+  &__title {
+    margin: 0;
+    font-family: var(--rk-font-display);
+    font-size: clamp(2.125rem, 7.5vw, 4.25rem);
+    font-weight: 500;
+    line-height: 1.15;
+    color: var(--rk-velvet);
+    text-wrap: balance;
+  }
+
+  &__subtitle {
+    margin: 0;
+    max-inline-size: 32rem;
+    font-size: clamp(0.9375rem, 1.6vw, 1.0625rem);
+    line-height: 2;
+    color: var(--rk-muted);
+  }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    inline-size: 100%;
+    margin-block-start: 0.5rem;
+
+    .rk-btn {
+      flex: 1 1 10rem;
+    }
+
+    @media (min-width: 640px) {
+      inline-size: auto;
+
+      .rk-btn {
+        flex: 0 0 auto;
+      }
+    }
+  }
+
+  &__media {
+    order: 1;
+    position: relative;
+    justify-self: center;
+    inline-size: min(100%, 34rem);
+
+    @media (min-width: 1024px) {
+      order: 2;
+      justify-self: end;
+    }
+  }
+
+  &__arch {
+    position: relative;
+    z-index: 1;
+    aspect-ratio: 4 / 5;
+    border-radius: var(--rk-arch);
+    overflow: hidden;
+    background: var(--rk-ivory-deep);
+    box-shadow: var(--rk-shadow-lift);
+
+    picture,
+    img {
+      display: block;
+      inline-size: 100%;
+      block-size: 100%;
+    }
+
+    img {
+      object-fit: cover;
+    }
+  }
+
+  &__placeholder {
+    display: grid;
+    place-items: center;
+    inline-size: 100%;
+    block-size: 100%;
+    background:
+      radial-gradient(70% 60% at 50% 30%, rgb(199 173 145 / 55%) 0%, transparent 70%),
+      linear-gradient(160deg, var(--rk-velvet-soft) 0%, var(--rk-velvet) 55%, #3a2a2b 100%);
+    font-family: var(--rk-font-display);
+    font-size: clamp(6rem, 22vw, 11rem);
+    color: rgb(247 243 240 / 85%);
+  }
+
+  /* Small accent photo, overlapping the arch's lower start corner. */
+  &__accent {
+    position: absolute;
+    z-index: 2;
+    inset-block-end: -1.25rem;
+    inset-inline-end: -0.5rem;
+    inline-size: 32%;
+    aspect-ratio: 4 / 5;
+    border-radius: var(--rk-radius);
+    overflow: hidden;
+    border: 6px solid #fff;
+    box-shadow: var(--rk-shadow-soft);
+
+    img {
+      display: block;
+      inline-size: 100%;
+      block-size: 100%;
+      object-fit: cover;
+    }
+
+    @media (min-width: 1024px) {
+      inset-inline-end: auto;
+      inset-inline-start: -2.5rem;
+      inset-block-end: 2.5rem;
+    }
+  }
+
+  /* Thin champagne ring behind the arch. */
+  &__ring {
+    position: absolute;
+    z-index: 0;
+    inset-block-start: -1.25rem;
+    inset-inline-start: -1.25rem;
+    inline-size: 100%;
+    block-size: 100%;
+    border: 1px solid var(--rk-line-gold);
+    border-radius: var(--rk-arch);
+    pointer-events: none;
+  }
+}
+
+/* Soft entrance — CSS only, no delay before content is usable. */
+@media (prefers-reduced-motion: no-preference) {
+  .rk-hero__copy > * {
+    animation: rk-rise 0.9s var(--rk-ease) both;
+  }
+
+  .rk-hero__copy > :nth-child(2) {
+    animation-delay: 0.08s;
+  }
+
+  .rk-hero__copy > :nth-child(3) {
+    animation-delay: 0.16s;
+  }
+
+  .rk-hero__copy > :nth-child(4) {
+    animation-delay: 0.24s;
+  }
+
+  .rk-hero__arch {
+    animation: rk-reveal 1.1s var(--rk-ease) both;
+  }
+
+  .rk-hero__accent {
+    animation: rk-rise 1s 0.35s var(--rk-ease) both;
+  }
+}
+
+@keyframes rk-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes rk-reveal {
+  from {
+    opacity: 0;
+    clip-path: inset(8% 6% 0 6% round 999px 999px 20px 20px);
+  }
+
+  to {
+    opacity: 1;
+    clip-path: inset(0 0 0 0 round 999px 999px 20px 20px);
+  }
+}
+
+/* ---------- Shop by category ---------- */
+.rk-cats__list {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 42%;
+  gap: 1rem;
+  margin: 0;
+  padding: 0 0 0.5rem;
+  list-style: none;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+
+  @media (min-width: 640px) {
+    grid-auto-columns: 30%;
+  }
+
+  @media (min-width: 768px) {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.5rem;
+    overflow: visible;
+  }
+
+  @media (min-width: 1024px) {
+    &--4,
+    &--8 {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    &--5 {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+
+    &--6 {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 1.25rem;
+    }
+
+    &--2 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+}
+
+.rk-cats__item {
+  scroll-snap-align: start;
+}
+
+.rk-cats__link {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.375rem;
+  text-align: center;
+  color: var(--rk-velvet);
+}
+
+.rk-cats__media {
+  position: relative;
+  display: block;
+  inline-size: 100%;
+  aspect-ratio: 4 / 5;
+  margin-block-end: 0.625rem;
+  border-radius: var(--rk-arch);
+  overflow: hidden;
+  background: var(--rk-ivory);
+  isolation: isolate;
+
+  img {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+    transition: transform 1s var(--rk-ease);
+  }
+
+  /* Champagne inner frame that appears on hover. */
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0.5rem;
+    border: 1px solid rgb(247 243 240 / 0%);
+    border-radius: inherit;
+    transition: border-color var(--rk-dur) var(--rk-ease);
+    pointer-events: none;
+  }
+}
+
+.rk-cats__placeholder {
+  display: grid;
+  place-items: center;
+  inline-size: 100%;
+  block-size: 100%;
+  font-family: var(--rk-font-display);
+  font-size: 3rem;
+  color: var(--rk-rose);
+  background: linear-gradient(170deg, var(--rk-ivory) 0%, var(--rk-rose-soft) 100%);
+}
+
+.rk-cats__name {
+  font-family: var(--rk-font-display);
+  font-size: clamp(1rem, 2.4vw, 1.1875rem);
+  font-weight: 500;
+  line-height: 1.4;
+  transition: color 0.3s var(--rk-ease);
+}
+
+.rk-cats__caption {
+  font-size: 0.8125rem;
+  color: var(--rk-muted);
+}
+
+@media (hover: hover) {
+  .rk-cats__link:hover {
+    .rk-cats__media img {
+      transform: scale(1.06);
+    }
+
+    .rk-cats__media::after {
+      border-color: rgb(247 243 240 / 75%);
+    }
+
+    .rk-cats__name {
+      color: var(--rk-rose-deep);
+    }
+  }
+}
+
+/* ---------- Curated products ---------- */
+.rk-products {
+  /* The carousel's own head row is empty here (the heading is ours), so its
+     controls drop under the row; keep them quiet and centred. */
+  .s-products-carousel {
+    margin-block-start: 0;
+  }
+
+  &--ivory {
+    padding-block: var(--rk-section-space);
+    background: var(--rk-ivory);
+
+    .s-product-card-vertical .s-product-card-image,
+    .s-product-card-image {
+      background: #fff;
+    }
+  }
+}
+
+/* ---------- Service promises strip ---------- */
+.s-block--luxury-features {
+  margin-block-start: clamp(1.5rem, 4vw, 2.5rem);
+}
+
+.rk-features {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow: hidden;
+  border: 1px solid var(--rk-line-gold);
+  border-radius: var(--rk-radius);
+  background: var(--rk-line-gold);
+
+  @media (min-width: 1024px) {
+    grid-template-columns: none;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+  }
+}
+
+.rk-features__item {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  padding: 1rem;
+  background: #fff;
+
+  @media (min-width: 768px) {
+    padding: 1.375rem 1.5rem;
+  }
+}
+
+.rk-features__icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+  border-radius: 50%;
+  background: var(--rk-ivory);
+  color: var(--rk-rose-deep);
+
+  svg {
+    inline-size: 1.375rem;
+    block-size: 1.375rem;
+  }
+}
+
+.rk-features__text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  min-inline-size: 0;
+}
+
+.rk-features__title {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--rk-velvet);
+}
+
+.rk-features__desc {
+  font-size: 0.75rem;
+  line-height: 1.6;
+  color: var(--rk-muted);
+}
+
+/* ---------- Brand story ---------- */
+.s-block--luxury-story {
+  margin-block-start: var(--rk-section-space);
+}
+
+.rk-story {
+  display: grid;
+  overflow: hidden;
+  border-radius: var(--rk-radius-lg);
+  background: var(--rk-velvet);
+  color: var(--rk-ivory);
+
+  @media (min-width: 768px) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    min-block-size: 34rem;
+  }
+
+  &--image-end .rk-story__media {
+    @media (min-width: 768px) {
+      order: 2;
+    }
+  }
+}
+
+.rk-story__media {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  background: var(--rk-velvet-soft);
+
+  @media (min-width: 768px) {
+    aspect-ratio: auto;
+  }
+
+  img {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+  }
+}
+
+.rk-story__panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 1.25rem;
+  padding: clamp(2rem, 6vw, 5rem);
+  background:
+    radial-gradient(90% 70% at 100% 0%, rgb(184 139 128 / 22%) 0%, transparent 60%),
+    var(--rk-velvet);
+
+  /* Hairline champagne frame inside the panel. */
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 1rem;
+    border: 1px solid rgb(199 173 145 / 22%);
+    border-radius: calc(var(--rk-radius-lg) - 0.75rem);
+    pointer-events: none;
+  }
+}
+
+.rk-story__eyebrow {
+  color: var(--rk-champagne);
+}
+
+.rk-story__title {
+  margin: 0;
+  font-family: var(--rk-font-display);
+  font-size: clamp(1.75rem, 4.4vw, 2.875rem);
+  font-weight: 500;
+  line-height: 1.3;
+  color: var(--rk-ivory);
+  text-wrap: balance;
+}
+
+.rk-story__text {
+  margin: 0;
+  max-inline-size: 30rem;
+  font-size: 0.9375rem;
+  line-height: 2;
+  color: rgb(247 243 240 / 72%);
+}
+
+/* ---------- Curated brands ---------- */
+.s-block--luxury-brands {
+  margin-block-start: var(--rk-section-space);
+}
+
+.rk-brands {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  @media (min-width: 640px) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  @media (min-width: 1024px) {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 1rem;
+  }
+}
+
+.rk-brands__link {
+  display: grid;
+  place-items: center;
+  block-size: 6rem;
+  padding: 1rem;
+  border: 1px solid var(--rk-line);
+  border-radius: var(--rk-radius);
+  background: #fff;
+  color: var(--rk-velvet);
+  transition:
+    border-color var(--rk-dur) var(--rk-ease),
+    background-color var(--rk-dur) var(--rk-ease),
+    transform var(--rk-dur) var(--rk-ease);
+
+  img {
+    max-block-size: 2.75rem;
+    inline-size: auto;
+    filter: grayscale(1);
+    opacity: 0.7;
+    transition:
+      filter var(--rk-dur) var(--rk-ease),
+      opacity var(--rk-dur) var(--rk-ease);
+  }
+
+  &:hover {
+    border-color: var(--rk-line-gold);
+    background: var(--rk-ivory);
+    transform: translateY(-2px);
+
+    img {
+      filter: none;
+      opacity: 1;
+    }
+
+    .rk-brands__wordmark {
+      color: var(--rk-rose-deep);
+    }
+  }
+}
+
+.rk-brands__wordmark {
+  font-family: var(--rk-font-latin-display);
+  font-size: clamp(1.0625rem, 2.6vw, 1.375rem);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-align: center;
+  line-height: 1.2;
+  transition: color 0.3s var(--rk-ease);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rk-cats__media img,
+  .rk-cats__media::after,
+  .rk-cats__name,
+  .rk-brands__link,
+  .rk-brands__link img,
+  .rk-brands__wordmark {
+    transition: none;
+  }
+}

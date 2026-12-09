@@ -1,0 +1,54 @@
+/* =========================================================================
+   Rukn Rawai Al Khaleej — brand tokens
+   Quiet luxury: velvet black, warm ivory, earthy rose and champagne.
+   Merchant colour / font settings (--color-primary, --font-main) still apply to
+   everything the engine and web components draw; these tokens drive the
+   theme's own brand surfaces. Set the store's primary colour to #171519 in the
+   dashboard for a fully matched look.
+   ========================================================================= */
+
+:root {
+  /* Palette */
+  --rk-velvet: #171519;
+  --rk-velvet-soft: #2a262d;
+  --rk-ivory: #f7f3f0;
+  --rk-ivory-deep: #efe7e1;
+  --rk-rose: #b88b80;
+  --rk-rose-deep: #9c7065;
+  --rk-rose-soft: #ecdfda;
+  --rk-champagne: #c7ad91;
+  --rk-champagne-soft: #e8dccf;
+
+  /* Text */
+  --rk-ink: var(--rk-velvet);
+  --rk-muted: #6f6770;
+  --rk-subtle: #9a9198;
+
+  /* Lines and surfaces */
+  --rk-line: rgb(23 21 25 / 9%);
+  --rk-line-strong: rgb(23 21 25 / 16%);
+  --rk-line-gold: rgb(199 173 145 / 45%);
+  --rk-surface: #ffffff;
+
+  /* Type. Display: an elegant Arabic face, with a classic Latin serif. Body
+     stays on the merchant's chosen font (--font-main). */
+  --rk-font-display: 'El Messiri', var(--font-main), serif;
+  --rk-font-latin-display: 'Cormorant Garamond', 'Times New Roman', serif;
+
+  /* Shape and motion */
+  --rk-radius-sm: 12px;
+  --rk-radius: 20px;
+  --rk-radius-lg: 32px;
+  --rk-arch: 999px 999px var(--rk-radius) var(--rk-radius);
+  --rk-ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --rk-dur: 0.45s;
+  --rk-shadow-soft: 0 18px 40px -24px rgb(23 21 25 / 28%);
+  --rk-shadow-lift: 0 28px 60px -30px rgb(23 21 25 / 38%);
+
+  /* Rhythm: generous vertical space between home sections. */
+  --rk-section-space: clamp(3rem, 7vw, 6rem);
+}
+
+[dir='ltr'] {
+  --rk-font-display: var(--rk-font-latin-display);
+}

@@ -1,0 +1,1218 @@
+/* =========================================================================
+   Rukn Rawai Al Khaleej — reference home page blocks (`rukn-*`).
+   Mobile first (the reference is a phone screen), then tablet and desktop.
+   Arabic / RTL first: logical properties only. Tokens: `rukn-chrome.scss`.
+   Markup: app/components/home/rukn/*.
+   ========================================================================= */
+
+/* A quiet blush page behind the blocks whenever the page uses them. */
+#main-content:has(
+    > .s-block--rukn-hero,
+    > .s-block--rukn-categories,
+    > .s-block--rukn-offers,
+    > .s-block--rukn-search
+  ) {
+  background: linear-gradient(180deg, var(--rk2-blush) 0%, var(--rk2-ivory) 40%, var(--rk2-ivory) 100%);
+}
+
+.s-block--rukn-hero,
+.s-block--rukn-features,
+.s-block--rukn-categories,
+.s-block--rukn-promo,
+.s-block--rukn-promo-cards,
+.s-block--rukn-offers,
+.s-block--rukn-flash,
+.s-block--rukn-search {
+  font-family: var(--rk2-font);
+  color: var(--rk2-ink);
+  /* One vertical rhythm between all blocks: 16px on phones, up to 28px. */
+  margin-block-start: clamp(1rem, 2.2vw, 1.75rem);
+}
+
+/* The hero sits right under the header's curve (beats the engine's block gap). */
+#main-content > .s-block--rukn-hero:first-of-type,
+#main-content > salla-hook + .s-block--rukn-hero {
+  margin-block-start: 0;
+}
+
+/* ---------- Buttons ---------- */
+.rk2-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem;
+  min-height: 46px;
+  padding: 0.35rem 1.5rem;
+  border-radius: 999px;
+  font-family: var(--rk2-font);
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.5;
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease,
+    filter 0.25s ease;
+
+  &:focus-visible {
+    outline: 2px solid var(--rk2-gold-deep);
+    outline-offset: 3px;
+  }
+
+  &--gold {
+    background: var(--rk2-gold-grad);
+    color: var(--rk2-royal-deep);
+    box-shadow:
+      0 10px 22px -12px rgb(165 122 51 / 80%),
+      inset 0 1px 0 rgb(255 255 255 / 45%);
+  }
+
+  &--ivory {
+    background: var(--rk2-ivory);
+    color: var(--rk2-royal);
+    box-shadow: 0 8px 20px -12px rgb(0 0 0 / 50%);
+  }
+
+  /* On the light (blush / ivory) promo cards. */
+  &--royal {
+    background: linear-gradient(135deg, var(--rk2-royal) 0%, var(--rk2-royal-deep) 100%);
+    color: var(--rk2-ivory);
+    box-shadow: 0 8px 20px -12px rgb(59 31 79 / 60%);
+  }
+
+  @media (hover: hover) {
+    &:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.04);
+    }
+  }
+}
+
+.rk2-btn__arrow {
+  font-size: 1.15em;
+  line-height: 1;
+}
+
+[dir='ltr'] .rk2-btn__arrow,
+[dir='ltr'] .rk2-heading__link i {
+  transform: scaleX(-1);
+}
+
+/* ---------- Hero ---------- */
+/* A rounded card inset from the screen edges, on phones as on desktops. */
+.rk2-hero {
+  padding-inline: 1rem;
+}
+
+.rk2-hero__frame {
+  position: relative;
+  border-radius: 22px;
+  overflow: hidden;
+  box-shadow: var(--rk2-card-shadow);
+  /* Clips the scrolling track to the rounded corners in Safari too. */
+  isolation: isolate;
+}
+
+.rk2-hero__track {
+  display: flex;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+.rk2-hero__slide {
+  position: relative;
+  flex: 0 0 100%;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  /* A wide banner, never a tall block: 2.2:1 on phones, 2.5:1 tablets, 2.7:1 desktops. */
+  aspect-ratio: 2.2 / 1;
+  min-height: 150px;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.rk2-hero__media {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    /* keep the products (usually on the end side) in frame on narrow screens */
+    object-position: 20% center;
+  }
+
+  &--empty {
+    background:
+      radial-gradient(60% 80% at 25% 60%, #fff 0%, transparent 70%),
+      linear-gradient(135deg, var(--rk2-blush) 0%, #efe3e0 100%);
+  }
+}
+
+[dir='ltr'] .rk2-hero__media img {
+  object-position: 80% center;
+}
+
+/* Legibility wash from the text side, so any photo keeps the copy readable. */
+.rk2-hero__slide::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(
+    to left,
+    rgb(251 248 245 / 88%) 0%,
+    rgb(251 248 245 / 62%) 34%,
+    rgb(251 248 245 / 0%) 62%
+  );
+}
+
+[dir='ltr'] .rk2-hero__slide::before {
+  background: linear-gradient(
+    to right,
+    rgb(251 248 245 / 88%) 0%,
+    rgb(251 248 245 / 62%) 34%,
+    rgb(251 248 245 / 0%) 62%
+  );
+}
+
+.rk2-hero__copy {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 0.3rem;
+  width: min(62%, 34rem);
+  padding-inline: 1rem 0.5rem;
+  padding-block: 0.75rem 1.6rem;
+  text-align: start;
+}
+
+/* Short copy: two lines of title, one line of lead text, a small pill. */
+.rk2-hero__title {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  margin: 0;
+  font-size: clamp(1.05rem, 4.6vw, 2.5rem);
+  font-weight: 800;
+  line-height: 1.4;
+  color: var(--rk2-royal);
+  text-wrap: balance;
+}
+
+.rk2-hero__subtitle {
+  max-width: 100%;
+  margin: 0;
+  overflow: hidden;
+  font-size: clamp(0.75rem, 3vw, 1.125rem);
+  font-weight: 500;
+  line-height: 1.6;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--rk2-ink-soft);
+}
+
+.rk2-hero__copy .rk2-btn {
+  min-height: 30px;
+  margin-block-start: 0.3rem;
+  padding: 0.15rem 0.9rem;
+  gap: 0.4rem;
+  font-size: 0.75rem;
+}
+
+.rk2-hero--light {
+  .rk2-hero__slide::before {
+    background:
+      radial-gradient(60% 90% at 100% 100%, rgb(201 162 90 / 22%) 0%, transparent 60%),
+      linear-gradient(
+        to left,
+        rgb(36 18 48 / 90%) 0%,
+        rgb(59 31 79 / 62%) 40%,
+        rgb(59 31 79 / 0%) 72%
+      );
+  }
+
+  .rk2-hero__frame::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border: 1px solid rgb(201 162 90 / 40%);
+    border-radius: inherit;
+    pointer-events: none;
+  }
+
+  .rk2-hero__title {
+    color: #ffffff;
+  }
+
+  .rk2-hero__subtitle {
+    color: rgb(255 255 255 / 86%);
+  }
+}
+
+[dir='ltr'] .rk2-hero--light .rk2-hero__slide::before {
+  background:
+    radial-gradient(60% 90% at 0% 100%, rgb(201 162 90 / 22%) 0%, transparent 60%),
+    linear-gradient(
+      to right,
+      rgb(36 18 48 / 90%) 0%,
+      rgb(59 31 79 / 62%) 40%,
+      rgb(59 31 79 / 0%) 72%
+    );
+}
+
+.rk2-hero__dots {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0.55rem;
+  display: flex;
+  justify-content: center;
+  gap: 0.4rem;
+}
+
+.rk2-hero__dot {
+  width: 8px;
+  height: 8px;
+  padding: 0;
+  border: 1.5px solid var(--rk2-gold);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 85%);
+  cursor: pointer;
+  transition:
+    width 0.3s ease,
+    background-color 0.3s ease;
+
+  &.is-active {
+    width: 18px;
+    background: var(--rk2-gold-grad);
+    border-color: transparent;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--rk2-royal);
+    outline-offset: 2px;
+  }
+}
+
+@media (min-width: 768px) {
+  .rk2-hero {
+    max-width: 1280px;
+    margin-inline: auto;
+    padding-inline: 1.5rem;
+  }
+
+  .rk2-hero__frame {
+    border-radius: 28px;
+    overflow: hidden;
+    box-shadow: var(--rk2-card-shadow);
+  }
+
+  .rk2-hero__slide {
+    aspect-ratio: 2.5 / 1;
+    max-height: 460px;
+  }
+
+  .rk2-hero__copy {
+    width: min(50%, 36rem);
+    padding-inline: 2.5rem 1rem;
+    padding-block: 1.5rem 2.25rem;
+    gap: 0.6rem;
+  }
+
+  .rk2-hero__copy .rk2-btn {
+    min-height: 40px;
+    padding-inline: 1.3rem;
+    font-size: 0.9375rem;
+  }
+
+  .rk2-hero__dots {
+    inset-block-end: 0.9rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .rk2-hero__slide {
+    aspect-ratio: 2.7 / 1;
+  }
+
+  .rk2-hero__copy {
+    padding-inline: 3.5rem 1rem;
+  }
+}
+
+/* ---------- Service strip ---------- */
+.rk2-features {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 0;
+  padding: 0.9rem 0.25rem;
+  list-style: none;
+  background: #ffffff;
+  border: 1px solid rgb(201 162 90 / 18%);
+  border-radius: var(--rk2-radius);
+  box-shadow: var(--rk2-card-shadow);
+}
+
+.rk2-features__item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0.2rem;
+  min-width: 0;
+  padding: 0.5rem 0.35rem;
+  text-align: center;
+
+  & + & {
+    border-inline-start: 1px solid rgb(201 162 90 / 30%);
+  }
+}
+
+.rk2-features__icon {
+  display: inline-flex;
+  margin-block-end: 0.2rem;
+  color: var(--rk2-gold-deep);
+
+  svg {
+    width: 34px;
+    height: 34px;
+  }
+}
+
+.rk2-features__title,
+.rk2-features__text {
+  font-size: 0.8125rem;
+  font-weight: 700;
+  line-height: 1.6;
+  color: var(--rk2-royal);
+  overflow-wrap: anywhere;
+}
+
+.rk2-features__text {
+  font-weight: 600;
+  color: var(--rk2-ink-soft);
+}
+
+/* Two columns on the narrowest phones: the divider of each row's first item goes. */
+@media (max-width: 359px) {
+  .rk2-features__item:nth-child(2n + 1) {
+    border-inline-start: 0;
+  }
+}
+
+@media (min-width: 360px) {
+  .rk2-features--3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .rk2-features--4,
+  .rk2-features--5,
+  .rk2-features--6 {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .rk2-features--5,
+  .rk2-features--6 {
+    .rk2-features__item:nth-child(4n + 1) {
+      border-inline-start: 0;
+    }
+  }
+}
+
+@media (min-width: 768px) {
+  .rk2-features {
+    padding: 1.25rem 0.5rem;
+  }
+
+  .rk2-features--5 {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+
+  .rk2-features--6 {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+
+  .rk2-features--5,
+  .rk2-features--6 {
+    .rk2-features__item:nth-child(4n + 1) {
+      border-inline-start: 1px solid rgb(201 162 90 / 30%);
+    }
+
+    .rk2-features__item:first-child {
+      border-inline-start: 0;
+    }
+  }
+
+  .rk2-features__title,
+  .rk2-features__text {
+    font-size: 0.9375rem;
+  }
+
+  .rk2-features__icon svg {
+    width: 40px;
+    height: 40px;
+  }
+}
+
+/* ---------- Headings ---------- */
+.rk2-heading {
+  display: flex;
+  align-items: center;
+  margin-block-end: 1rem;
+}
+
+.rk2-heading__title {
+  margin: 0;
+  font-family: var(--rk2-font);
+  font-size: clamp(1.25rem, 5.2vw, 2rem);
+  font-weight: 800;
+  line-height: 1.5;
+  color: var(--rk2-royal);
+}
+
+.rk2-heading--center {
+  justify-content: center;
+  gap: 0.75rem;
+  text-align: center;
+}
+
+.rk2-heading__sprig {
+  flex: 0 0 auto;
+  width: 54px;
+  height: 20px;
+  color: var(--rk2-gold);
+
+  &--flip {
+    transform: scaleX(-1);
+  }
+}
+
+.rk2-heading--start {
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.rk2-heading__main {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-width: 0;
+}
+
+.rk2-heading__icon {
+  display: inline-flex;
+  flex: 0 0 auto;
+  color: var(--rk2-gold-deep);
+
+  svg {
+    width: 32px;
+    height: 32px;
+  }
+}
+
+.rk2-heading__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  flex: 0 0 auto;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: var(--rk2-royal);
+  text-decoration: none;
+
+  &:hover {
+    color: var(--rk2-gold-deep);
+  }
+}
+
+/* ---------- Categories ---------- */
+.rk2-cats__list {
+  display: flex;
+  gap: 0.75rem;
+  margin: 0 -1rem;
+  padding: 0.25rem 1rem 0.25rem;
+  list-style: none;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  scroll-padding-inline: 1rem;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+.rk2-cats__item {
+  flex: 0 0 clamp(70px, 19vw, 112px);
+  scroll-snap-align: start;
+  min-width: 0;
+}
+
+.rk2-cats__link {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  text-decoration: none;
+  color: var(--rk2-royal);
+
+  &:focus-visible {
+    outline: 2px solid var(--rk2-gold-deep);
+    outline-offset: 3px;
+    border-radius: var(--rk2-radius);
+  }
+}
+
+.rk2-cats__media {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 14px;
+  background: linear-gradient(160deg, #ffffff 0%, #f4ecea 100%);
+  box-shadow: 0 8px 20px -14px rgb(59 31 79 / 35%);
+  border: 1px solid rgb(201 162 90 / 14%);
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.6s ease;
+  }
+}
+
+@media (hover: hover) {
+  .rk2-cats__link:hover .rk2-cats__media img {
+    transform: scale(1.05);
+  }
+}
+
+.rk2-cats__icon {
+  font-size: 2rem;
+  color: var(--rk2-gold-deep);
+}
+
+.rk2-cats__monogram {
+  font-size: 2rem;
+  font-weight: 800;
+  background: var(--rk2-gold-grad);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.rk2-cats__name {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  width: 100%;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  line-height: 1.55;
+  text-align: center;
+  /* keep descenders / dots of the second line inside the clamp */
+  padding-block-end: 0.1em;
+}
+
+.rk2-cats__item--skeleton {
+  .rk2-cats__media {
+    background: linear-gradient(90deg, #f1e9e7 0%, #faf5f3 50%, #f1e9e7 100%);
+    background-size: 200% 100%;
+    animation: rk2-shimmer 1.4s linear infinite;
+  }
+}
+
+.rk2-cats__name-skeleton {
+  display: block;
+  width: 70%;
+  height: 0.75rem;
+  margin: 0.5rem auto 0;
+  border-radius: 999px;
+  background: #efe6e3;
+}
+
+@keyframes rk2-shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+@media (min-width: 1024px) {
+  .rk2-cats__list {
+    display: grid;
+    /* Compact tiles on wide screens too: fill from the start, never stretch. */
+    grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+    gap: 1rem;
+    margin: 0;
+    padding: 0.25rem 0;
+    overflow: visible;
+  }
+
+  .rk2-cats__name {
+    font-size: 0.9375rem;
+  }
+}
+
+/* ---------- Promo banner ---------- */
+.rk2-promo {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  align-items: center;
+  min-height: 160px;
+  overflow: hidden;
+  border-radius: 22px;
+  background:
+    radial-gradient(70% 120% at 18% 60%, rgb(201 162 90 / 26%) 0%, transparent 60%),
+    radial-gradient(90% 140% at 100% 0%, var(--rk2-royal-soft) 0%, transparent 60%),
+    linear-gradient(135deg, var(--rk2-royal) 0%, var(--rk2-royal-deep) 100%);
+  box-shadow: var(--rk2-card-shadow);
+  isolation: isolate;
+}
+
+[dir='ltr'] .rk2-promo {
+  background:
+    radial-gradient(70% 120% at 82% 60%, rgb(201 162 90 / 26%) 0%, transparent 60%),
+    radial-gradient(90% 140% at 0% 0%, var(--rk2-royal-soft) 0%, transparent 60%),
+    linear-gradient(225deg, var(--rk2-royal) 0%, var(--rk2-royal-deep) 100%);
+}
+
+.rk2-promo--text-only {
+  grid-template-columns: 1fr;
+}
+
+.rk2-promo__copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.4rem;
+  padding: 1.25rem 1.25rem 1.25rem 0.5rem;
+  padding-inline: 1.25rem 0.5rem;
+  z-index: 1;
+}
+
+.rk2-promo__title {
+  margin: 0;
+  font-size: clamp(1.15rem, 5vw, 2.25rem);
+  font-weight: 800;
+  line-height: 1.5;
+  color: #ffffff;
+}
+
+.rk2-promo__subtitle {
+  margin: 0;
+  font-size: clamp(0.8125rem, 3.4vw, 1.125rem);
+  line-height: 1.7;
+  color: rgb(255 255 255 / 82%);
+}
+
+.rk2-promo__copy .rk2-btn {
+  min-height: 40px;
+  margin-block-start: 0.4rem;
+  padding-inline: 1.15rem;
+  font-size: 0.875rem;
+}
+
+.rk2-promo__media {
+  align-self: stretch;
+  position: relative;
+
+  img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}
+
+@media (min-width: 768px) {
+  .rk2-promo {
+    min-height: 260px;
+    border-radius: 28px;
+  }
+
+  .rk2-promo__copy {
+    gap: 0.75rem;
+    padding-inline: 3rem 1rem;
+  }
+
+  .rk2-promo__copy .rk2-btn {
+    min-height: 46px;
+    font-size: 1rem;
+  }
+}
+
+/* ---------- Offers ---------- */
+.rk2-offers {
+  .s-products-carousel__slide {
+    position: relative;
+    min-width: 0;
+  }
+
+  /* Phones: two cards and a peek of the third, as in the reference. The card's
+     own content must be allowed to shrink, or the button text widens it. */
+  @media (max-width: 639px) {
+    .s-products-carousel__slide {
+      flex-basis: calc(44% - 0.5rem);
+    }
+
+    .s-product-card-entry,
+    .s-product-card-content,
+    .s-product-card-content-footer {
+      min-width: 0;
+    }
+
+    .s-product-card-content-footer .s-button-btn,
+    .s-product-card-content-footer salla-add-product-button {
+      min-width: 0;
+      font-size: 0.75rem;
+      white-space: normal;
+      line-height: 1.35;
+    }
+
+    .s-product-card-content-title {
+      font-size: 0.8125rem;
+    }
+
+    .s-product-card-content-footer {
+      gap: 0.35rem;
+    }
+
+    .s-product-card-content-footer .s-button-btn {
+      padding-inline: 0.5rem;
+    }
+  }
+
+  /* Phone progress dots: gold, as in the hero. */
+  .carousel-dots__dot.is-active::before {
+    background: var(--rk2-gold-grad);
+  }
+
+  @include rk2-product-card;
+}
+
+/* The engine's promotion label (merchant promotion text) moves to the image's
+   bottom corner so it never sits under the discount badge. */
+.rk2-offers .s-product-card-promotion-title {
+  top: auto !important;
+  bottom: 0.75rem;
+}
+
+/* ---------- Promo colours (promo banner `style`, ad cards `tone`) ---------- */
+.rk2-promo--blush,
+.rk2-promo--ivory {
+  border: 1px solid rgb(201 162 90 / 18%);
+
+  .rk2-promo__title {
+    color: var(--rk2-royal);
+  }
+
+  .rk2-promo__subtitle {
+    color: var(--rk2-ink-soft);
+  }
+}
+
+.rk2-promo--blush {
+  background:
+    radial-gradient(80% 120% at 15% 70%, rgb(255 255 255 / 75%) 0%, transparent 60%),
+    linear-gradient(135deg, #f6e8ec 0%, var(--rk2-blush) 100%);
+}
+
+.rk2-promo--ivory {
+  background: linear-gradient(135deg, #ffffff 0%, var(--rk2-ivory) 100%);
+}
+
+[dir='ltr'] .rk2-promo--blush {
+  background:
+    radial-gradient(80% 120% at 85% 70%, rgb(255 255 255 / 75%) 0%, transparent 60%),
+    linear-gradient(225deg, #f6e8ec 0%, var(--rk2-blush) 100%);
+}
+
+/* ---------- Ad cards (`rukn-promo-cards`) ---------- */
+.rk2-promo-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rk2-promo-cards--1,
+.rk2-promo-cards--stacked {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.rk2-promo-cards__item {
+  min-width: 0;
+  display: flex;
+}
+
+/* A card is half a phone wide: the photo goes under the copy as a soft corner,
+   the copy keeps the full width so headlines never break mid-word. */
+.rk2-promo--card {
+  flex: 1;
+  grid-template-columns: minmax(0, 1fr);
+  min-height: 150px;
+  border-radius: 18px;
+
+  .rk2-promo__copy {
+    position: relative;
+    z-index: 1;
+    padding: 1rem 0.9rem;
+    gap: 0.25rem;
+  }
+
+  /* The words stay on the clear side; the button may run over the faded photo. */
+  .rk2-promo__title,
+  .rk2-promo__subtitle {
+    max-width: 72%;
+  }
+
+  .rk2-promo__title {
+    font-size: clamp(1rem, 4.2vw, 1.5rem);
+    line-height: 1.4;
+  }
+
+  .rk2-promo__subtitle {
+    font-size: clamp(0.75rem, 3vw, 0.95rem);
+    line-height: 1.5;
+  }
+
+  .rk2-promo__copy .rk2-btn {
+    max-width: 100%;
+    min-height: 34px;
+    margin-block-start: 0.35rem;
+    padding: 0.2rem 0.85rem;
+    gap: 0.4rem;
+    font-size: 0.8125rem;
+    line-height: 1.35;
+    white-space: normal;
+    text-align: center;
+  }
+
+  .rk2-promo__media {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: 0;
+    width: 50%;
+    /* The photo fades into the card colour on the copy side: in RTL the photo is
+       on the left and the copy on the right, so it fades out towards the right. */
+    mask-image: linear-gradient(to right, #000 45%, transparent 100%);
+  }
+}
+
+[dir='ltr'] .rk2-promo--card .rk2-promo__media {
+  mask-image: linear-gradient(to left, #000 45%, transparent 100%);
+}
+
+/* Stacked (one per row) cards on phones have room for the classic split. */
+.rk2-promo-cards--stacked .rk2-promo--card :is(.rk2-promo__title, .rk2-promo__subtitle) {
+  max-width: 60%;
+}
+
+@media (min-width: 768px) {
+  .rk2-promo-cards {
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-template-columns: none;
+    gap: 1.25rem;
+  }
+
+  .rk2-promo--card {
+    min-height: 220px;
+    border-radius: 24px;
+
+    .rk2-promo__copy {
+      padding: 1.5rem;
+      gap: 0.5rem;
+    }
+
+    .rk2-promo__copy .rk2-btn {
+      min-height: 40px;
+      font-size: 0.9375rem;
+    }
+  }
+}
+
+/* ---------- Search field (`rukn-search`) ---------- */
+.s-block--rukn-search {
+  margin-block-start: 0.875rem;
+}
+
+.rk2-search {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  width: 100%;
+  min-height: 50px;
+  padding: 0.5rem 1.1rem;
+  border: 1px solid rgb(201 162 90 / 28%);
+  border-radius: 999px;
+  background: #ffffff;
+  box-shadow: 0 10px 24px -18px rgb(59 31 79 / 45%);
+  color: var(--rk2-muted);
+  font-family: var(--rk2-font);
+  font-size: 0.9375rem;
+  text-align: start;
+  cursor: text;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+
+  &:hover {
+    border-color: rgb(201 162 90 / 55%);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--rk2-gold-deep);
+    outline-offset: 3px;
+  }
+}
+
+.rk2-search__icon {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  color: var(--rk2-royal);
+}
+
+.rk2-search__hint {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (min-width: 1024px) {
+  .rk2-search {
+    max-width: 720px;
+    margin-inline: auto;
+  }
+}
+
+/* ---------- "All categories" tile ---------- */
+.rk2-cats__item--all .rk2-cats__media {
+  background: linear-gradient(160deg, #ffffff 0%, var(--rk2-ivory) 100%);
+  color: var(--rk2-royal);
+}
+
+.rk2-cats__all-icon {
+  width: 42%;
+  height: 42%;
+}
+
+/* ---------- Ending-soon discounts (`rukn-flash-discount`) ---------- */
+.rk2-flash__panel {
+  padding: 1.25rem 0 0.5rem;
+  border-radius: 24px;
+  background:
+    radial-gradient(70% 90% at 90% 0%, rgb(201 162 90 / 22%) 0%, transparent 60%),
+    linear-gradient(160deg, var(--rk2-royal) 0%, var(--rk2-royal-deep) 100%);
+  box-shadow: var(--rk2-card-shadow);
+  overflow: hidden;
+
+  .rk2-heading__title,
+  .rk2-heading__link {
+    color: #ffffff;
+  }
+
+  .scroll-carousel,
+  .scroll-carousel__track {
+    padding-inline: 1rem;
+  }
+
+  .carousel-dots__dot.is-active::before {
+    background: var(--rk2-gold-grad);
+  }
+
+  @include rk2-product-card;
+}
+
+.rk2-flash__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  padding-inline: 1rem;
+  margin-block-end: 0.75rem;
+
+  .rk2-heading {
+    margin: 0;
+  }
+}
+
+.rk2-flash__countdown {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: var(--rk2-gold-light);
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+
+.rk2-flash__slide {
+  position: relative;
+  min-width: 0;
+
+  @media (max-width: 639px) {
+    flex-basis: calc(44% - 0.5rem);
+  }
+}
+
+.rk2-flash__ends {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  margin: 0.5rem 0 0;
+  color: var(--rk2-gold-light);
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.5;
+  text-align: center;
+}
+
+@media (min-width: 768px) {
+  .rk2-flash__panel {
+    padding-block-start: 1.75rem;
+    border-radius: 28px;
+  }
+
+  .rk2-flash__head,
+  .rk2-flash__panel .scroll-carousel,
+  .rk2-flash__panel .scroll-carousel__track {
+    padding-inline: 1.75rem;
+  }
+}
+
+/* Real discount from the product's prices (DiscountBadge.tsx). */
+.rk2-discount {
+  position: absolute;
+  z-index: 3;
+  inset-block-start: 1rem;
+  inset-inline-start: 1rem;
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  background: #8e1f2d;
+  color: #ffffff;
+  font-family: var(--rk2-font);
+  font-size: 0.8125rem;
+  font-weight: 800;
+  line-height: 1.6;
+  box-shadow: 0 6px 14px -8px rgb(142 31 45 / 80%);
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rk2-btn,
+  .rk2-hero__dot,
+  .rk2-cats__media img {
+    transition: none;
+  }
+
+  .rk2-hero__track {
+    scroll-behavior: auto;
+  }
+
+  .rk2-cats__item--skeleton .rk2-cats__media {
+    animation: none;
+  }
+}
+
+/* =========================================================================
+   Campaigns (`rukn-promo-banner` with products) and the brands strip.
+   ========================================================================= */
+
+/* Small line above a promo title ("Skin care"). */
+.rk2-promo__eyebrow {
+  margin: 0;
+  color: var(--rk2-gold-light);
+  font-size: clamp(0.75rem, 3vw, 0.9375rem);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.rk2-promo--blush .rk2-promo__eyebrow,
+.rk2-promo--ivory .rk2-promo__eyebrow {
+  color: var(--rk2-gold-deep);
+}
+
+/* A campaign: its panel, then the row of its products. */
+.rk2-campaign {
+  --rk2-lift: 84px;
+}
+
+.rk2-campaign__products .rk2-offers .rk2-heading {
+  margin-block-start: 0.75rem;
+}
+
+/* Lifted: the cards start over the panel's lower edge. The room for them is
+   under the copy, so the photo still runs the panel's full height. */
+.rk2-promo--lifted {
+  align-items: start;
+}
+
+.rk2-promo--lifted .rk2-promo__copy {
+  padding-block-end: calc(var(--rk2-lift) + 0.75rem);
+}
+
+.rk2-campaign--overlap .rk2-campaign__products {
+  position: relative;
+  z-index: 1;
+  margin-block-start: calc(-1 * var(--rk2-lift) + 0.5rem);
+}
+
+@media (min-width: 768px) {
+  .rk2-campaign {
+    --rk2-lift: 150px;
+  }
+}
+
+/* Brands strip: `rukn-brands.scss`. */
+
+/* `rukn-campaigns`: the merchant's campaigns, one under the other, on the
+   page's block rhythm. */
+.rk2-campaigns {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(1rem, 2.2vw, 1.75rem);
+}
+
+/*
+  Height kept for the offers block before it renders (`app/router.tsx`): its
+  heading and one row of product cards, as measured on phones (443-467px),
+  tablets / small desktops (558-564px) and wide screens (648px). Slightly under
+  the drawn height, so the block can only grow a little, never shrink.
+*/
+.s-block--rukn-offers {
+  --rk2-offers-reserve: 440px;
+
+  @media (min-width: 768px) {
+    --rk2-offers-reserve: 550px;
+  }
+
+  @media (min-width: 1440px) {
+    --rk2-offers-reserve: 640px;
+  }
+}

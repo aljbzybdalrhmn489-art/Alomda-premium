@@ -1,0 +1,509 @@
+/* =========================================================================
+   Rukn — store brands.
+   The home strip (`home.brands`, display `strip`; Brands.tsx), its logo card
+   (BrandTile.tsx) and the brands page with the rukn look (RuknBrandsPage.tsx).
+   ========================================================================= */
+
+/* ---------- Logo card (strip and page) ---------- */
+.rk2-brand-tile {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 5 / 3.4;
+  width: 100%;
+  padding: 0.75rem 0.9rem;
+  border: 1px solid rgb(59 31 79 / 9%);
+  border-radius: 16px;
+  background: #ffffff;
+  box-shadow: 0 6px 18px -14px rgb(59 31 79 / 38%);
+  transition:
+    box-shadow 0.25s ease,
+    border-color 0.25s ease,
+    transform 0.25s ease;
+
+  img {
+    width: auto;
+    height: auto;
+    max-width: 82%;
+    max-height: 72%;
+    object-fit: contain;
+    user-select: none;
+  }
+
+  &:hover {
+    border-color: rgb(201 162 90 / 45%);
+    box-shadow: 0 12px 26px -16px rgb(59 31 79 / 45%);
+    transform: translateY(-2px);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--rk2-royal);
+    outline-offset: 2px;
+  }
+}
+
+.rk2-brand-tile__name {
+  overflow-wrap: anywhere;
+  color: var(--rk2-royal);
+  font-family: var(--rk2-font);
+  font-size: 0.95rem;
+  font-weight: 800;
+  line-height: 1.4;
+  text-align: center;
+}
+
+.rk2-brand-tile--skeleton {
+  background: linear-gradient(100deg, #ffffff 30%, #f4eef3 50%, #ffffff 70%) 0 0 / 300% 100%;
+  animation: rk2-brand-shimmer 1.4s ease-in-out infinite;
+}
+
+@keyframes rk2-brand-shimmer {
+  to {
+    background-position: -150% 0;
+  }
+}
+
+/* ---------- Home strip ---------- */
+.s-block--brands:has(.rk2-brands) {
+  padding-block: 0;
+  background: none;
+}
+
+.s-block--brands:has(.rk2-brands)::before {
+  display: none;
+}
+
+.rk2-brands {
+  font-family: var(--rk2-font);
+
+  .rk2-heading {
+    margin-block-end: 0.25rem;
+  }
+}
+
+.rk2-brands__subtitle {
+  margin: 0 auto 1rem;
+  max-width: 34rem;
+  color: var(--rk2-muted);
+  font-size: 0.9rem;
+  line-height: 1.7;
+  text-align: center;
+}
+
+.rk2-brands__stage {
+  position: relative;
+}
+
+.rk2-brands__list {
+  /* how many cards a view holds: a part of the next one peeks on phones */
+  --n: 2.5;
+  --gap: 0.75rem;
+  display: flex;
+  gap: var(--gap);
+  margin: 0;
+  padding: 0.35rem 0.1rem 0.75rem;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+  list-style: none;
+  touch-action: pan-x pan-y;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+
+  &.is-dragging {
+    cursor: grabbing;
+    scroll-snap-type: none;
+    user-select: none;
+  }
+}
+
+/* Phones: the row runs to the screen's edges (past the container's 10px
+   gutter), so the peeking card is cut by the screen, not mid-gutter; the title
+   keeps one line with shorter sprigs. */
+@media (max-width: 767px) {
+  .rk2-brands__list {
+    margin-inline: -10px;
+    padding-inline: 10px;
+    scroll-padding-inline: 10px;
+  }
+
+  .rk2-brands .rk2-heading {
+    gap: 0.5rem;
+  }
+
+  .rk2-brands .rk2-heading__sprig {
+    width: 36px;
+    flex: 0 0 auto;
+  }
+
+  .rk2-brands .rk2-heading__title {
+    font-size: clamp(1.05rem, 4.9vw, 1.35rem);
+    white-space: nowrap;
+  }
+}
+
+/* nothing to scroll: the cards sit in the middle */
+@supports (justify-content: safe center) {
+  .rk2-brands__list {
+    justify-content: safe center;
+  }
+}
+
+.rk2-brands__item {
+  flex: 0 0 calc((100% - (var(--n) - 1) * var(--gap)) / var(--n));
+  min-width: 0;
+  scroll-snap-align: start;
+}
+
+@media (min-width: 400px) {
+  .rk2-brands__list {
+    --n: 3.2;
+  }
+}
+
+@media (min-width: 640px) {
+  .rk2-brands__list {
+    --n: 4.3;
+  }
+}
+
+@media (min-width: 1024px) {
+  .rk2-brands__list {
+    --n: 6;
+    --gap: 1rem;
+    cursor: grab;
+  }
+}
+
+/* Arrows: pointer screens only; phones swipe. */
+.rk2-brands__arrow {
+  display: none;
+}
+
+@media (min-width: 768px) {
+  .rk2-brands__stage {
+    padding-inline: 3.25rem;
+  }
+
+  .rk2-brands__arrow {
+    position: absolute;
+    z-index: 1;
+    inset-block-start: calc(50% - 0.2rem);
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border: 1px solid rgb(201 162 90 / 45%);
+    border-radius: 50%;
+    background: #ffffff;
+    box-shadow: 0 6px 16px -10px rgb(59 31 79 / 45%);
+    color: var(--rk2-royal);
+    transform: translateY(-50%);
+    transition:
+      background-color 0.2s ease,
+      color 0.2s ease,
+      opacity 0.2s ease;
+
+    &:hover:not(:disabled) {
+      background: var(--rk2-royal);
+      color: #ffffff;
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--rk2-royal);
+      outline-offset: 2px;
+    }
+
+    &:disabled {
+      opacity: 0.35;
+      cursor: default;
+    }
+  }
+
+  .rk2-brands__arrow--prev {
+    inset-inline-start: 0;
+  }
+
+  .rk2-brands__arrow--next {
+    inset-inline-end: 0;
+  }
+
+  /* the glyph points left: "next" in RTL, "previous" in LTR */
+  [dir='rtl'] .rk2-brands__arrow--prev svg,
+  [dir='ltr'] .rk2-brands__arrow--next svg {
+    transform: scaleX(-1);
+  }
+
+  /* every card already in view: no arrows, no room kept for them */
+  .rk2-brands__stage:has(.rk2-brands__arrow--prev:disabled):has(.rk2-brands__arrow--next:disabled) {
+    padding-inline: 0;
+
+    .rk2-brands__arrow {
+      display: none;
+    }
+  }
+}
+
+.rk2-brands__more {
+  display: flex;
+  justify-content: center;
+  margin-block-start: 0.75rem;
+}
+
+.rk2-brands__all,
+.rk2-brandspage__more-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: 44px;
+  padding: 0.5rem 1.5rem;
+  border: 1px solid var(--rk2-royal);
+  border-radius: 999px;
+  background: #ffffff;
+  color: var(--rk2-royal);
+  font-family: var(--rk2-font);
+  font-size: 0.9rem;
+  font-weight: 700;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
+
+  &:hover {
+    background: var(--rk2-royal);
+    color: #ffffff;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--rk2-gold);
+    outline-offset: 2px;
+  }
+
+  i {
+    font-size: 1rem;
+  }
+}
+
+[dir='ltr'] .rk2-brands__all i {
+  transform: scaleX(-1);
+}
+
+/* ---------- Brands page ---------- */
+.rk2-brandspage {
+  padding-block: 0.5rem 2.5rem;
+  font-family: var(--rk2-font);
+  color: var(--rk2-ink);
+}
+
+.rk2-brandspage__head {
+  margin-block: 0.75rem 1.25rem;
+  text-align: center;
+
+  .rk2-heading {
+    margin-block-end: 0.25rem;
+  }
+
+  .rk2-heading__icon svg {
+    width: 30px;
+    height: 30px;
+  }
+}
+
+.rk2-brandspage__intro {
+  max-width: 36rem;
+  margin: 0 auto;
+  color: var(--rk2-muted);
+  font-size: 0.95rem;
+  line-height: 1.7;
+}
+
+.rk2-brandspage__search {
+  position: relative;
+  max-width: 44rem;
+  margin: 0 auto 1rem;
+
+  input {
+    width: 100%;
+    height: 52px;
+    padding-inline: 1.25rem 3.25rem;
+    border: 1px solid rgb(59 31 79 / 18%);
+    border-radius: 999px;
+    background: #ffffff;
+    box-shadow: 0 6px 18px -16px rgb(59 31 79 / 40%);
+    color: var(--rk2-ink);
+    font-family: var(--rk2-font);
+    font-size: 1rem;
+    outline: none;
+    transition:
+      border-color 0.2s ease,
+      box-shadow 0.2s ease;
+
+    &::placeholder {
+      color: var(--rk2-muted);
+    }
+
+    &:focus {
+      border-color: var(--rk2-royal-soft);
+      box-shadow: 0 0 0 3px rgb(91 54 114 / 14%);
+    }
+
+    &::-webkit-search-cancel-button {
+      cursor: pointer;
+    }
+  }
+
+  svg {
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-end: 1.15rem;
+    color: var(--rk2-ink-soft);
+    transform: translateY(-50%);
+    pointer-events: none;
+  }
+}
+
+.rk2-brandspage__letters {
+  display: flex;
+  gap: 0.5rem;
+  margin: 0 0 0.75rem;
+  padding: 0.15rem 0.1rem 0.5rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@media (min-width: 768px) {
+  .rk2-brandspage__letters {
+    flex-wrap: wrap;
+    justify-content: center;
+    overflow: visible;
+  }
+}
+
+.rk2-brandspage__chip {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0.35rem 1rem;
+  border: 1px solid rgb(59 31 79 / 14%);
+  border-radius: 14px;
+  background: #ffffff;
+  color: var(--rk2-ink);
+  font-family: var(--rk2-font);
+  font-size: 0.95rem;
+  font-weight: 700;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease;
+
+  &:hover {
+    border-color: rgb(91 54 114 / 40%);
+  }
+
+  &[aria-pressed='true'] {
+    border-color: transparent;
+    background: linear-gradient(180deg, var(--rk2-royal-soft) 0%, var(--rk2-royal) 100%);
+    color: #ffffff;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--rk2-gold);
+    outline-offset: 2px;
+  }
+}
+
+.rk2-brandspage__count {
+  margin: 0 0 0.75rem;
+  color: var(--rk2-muted);
+  font-size: 0.85rem;
+  text-align: center;
+}
+
+.rk2-brandspage__grid {
+  /* cards a row; a short last row (or a store with few brands) sits in the middle */
+  --n: 2;
+  --gap: 0.75rem;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  > li {
+    flex: 0 0 calc((100% - (var(--n) - 1) * var(--gap)) / var(--n));
+    min-width: 0;
+  }
+}
+
+@media (min-width: 480px) {
+  .rk2-brandspage__grid {
+    --n: 3;
+  }
+}
+
+@media (min-width: 768px) {
+  .rk2-brandspage__grid {
+    --n: 4;
+    --gap: 1rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .rk2-brandspage__grid {
+    --n: 5;
+    --gap: 1.25rem;
+  }
+}
+
+@media (min-width: 1280px) {
+  .rk2-brandspage__grid {
+    --n: 6;
+  }
+}
+
+.rk2-brandspage__empty {
+  margin: 2rem 0;
+  color: var(--rk2-muted);
+  text-align: center;
+}
+
+.rk2-brandspage__more {
+  display: flex;
+  justify-content: center;
+  margin-block-start: 1.5rem;
+}
+
+.rk2-brandspage__more-count {
+  color: inherit;
+  font-weight: 600;
+  opacity: 0.75;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rk2-brand-tile,
+  .rk2-brands__arrow,
+  .rk2-brands__all,
+  .rk2-brandspage__chip {
+    transition: none;
+  }
+
+  .rk2-brand-tile:hover {
+    transform: none;
+  }
+
+  .rk2-brand-tile--skeleton {
+    animation: none;
+  }
+}

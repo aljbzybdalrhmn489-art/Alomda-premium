@@ -1,0 +1,92 @@
+/*
+  Floating WhatsApp button (`components/common/WhatsAppFloat.tsx`).
+  Bottom, inline-end side: bottom-left in Arabic, bottom-right in English.
+  Royal purple with a gold ring (the Rukn palette, `06-brand/rukn-chrome.scss`
+  `:root`), Cairo, a 52px round target. Below every overlay: the nav drawer
+  (z-200), the bottom sheets (z-210) and the bottom bar (z-220) all cover it.
+*/
+.wa-float {
+  position: fixed;
+  z-index: 190;
+  inset-inline-end: 16px;
+  /* above the phone bottom bar (64px + safe area) with a clear gap */
+  bottom: calc(64px + var(--safe-bottom, 0px) + 14px);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-width: 52px;
+  height: 52px;
+  padding: 0;
+  border: 1.5px solid var(--rk2-gold);
+  border-radius: 999px;
+  background: var(--rk2-royal);
+  box-shadow: 0 12px 26px -12px rgb(36 18 48 / 70%);
+  color: var(--rk2-ivory);
+  font-family: var(--rk2-font);
+  font-size: 0.95rem;
+  font-weight: 700;
+  line-height: 1;
+  text-decoration: none;
+  transition:
+    background-color 0.2s ease,
+    transform 0.2s ease;
+
+  i {
+    font-size: 1.5rem;
+    color: var(--rk2-gold-light);
+  }
+
+  &:hover {
+    background: var(--rk2-royal-soft);
+    color: var(--rk2-ivory);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--rk2-gold-deep);
+    outline-offset: 3px;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    &:active {
+      transform: scale(0.96);
+    }
+  }
+}
+
+/* The label shows beside the icon on wide screens only. */
+.wa-float__text {
+  display: none;
+}
+
+/* Product page on phones: the sticky add-to-cart bar sits above the bottom bar
+   (`product.scss`, about 190px up), so the button rises above both. */
+@media (max-width: 640px) {
+  .is-sticky-product-bar.product-single .wa-float {
+    bottom: calc(196px + var(--safe-bottom, 0px));
+  }
+}
+
+/* No bottom bar from `md` up. */
+@media (min-width: 768px) {
+  .wa-float {
+    inset-inline-end: 24px;
+    bottom: 24px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .wa-float {
+    padding-inline: 1rem 1.25rem;
+  }
+
+  .wa-float__text {
+    display: inline;
+  }
+}
+
+@media print {
+  .wa-float {
+    display: none;
+  }
+}

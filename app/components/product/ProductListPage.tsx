@@ -29,6 +29,9 @@ import { useAppSafeAreaTop } from '../../hooks/useAppSafeAreaTop';
 import { useProductCardLayout } from '../../hooks/useProductCardLayout';
 import { useScrollDirection } from '../../hooks/useScrollDirection';
 import { dispatchProductsFetched } from '../../lib/productsFetched';
+import { useRuknChrome } from '../../hooks/useRuknChrome';
+import { RuknCategoryBand } from '../categories/RuknCategoryBand';
+import type { Category } from '@salla.sa/twilight-theme-engine/types';
 import {
   ChevronDownIcon,
   DashboardSquare01Icon,
@@ -240,6 +243,10 @@ function CatalogToolbar({
             aria-label={t('pages.categories.filters', 'Filters')}
           >
             <FilterHorizontalIcon aria-hidden="true" />
+            {/* Shown by the rukn look only (`06-brand/rukn-pages.scss`). */}
+            <span className="s-catalog-toolbar__filters-label" aria-hidden="true">
+              {t('pages.categories.filter_label', 'Filter')}
+            </span>
           </button>
         </div>
       )}
@@ -321,12 +328,14 @@ function CatalogGrid({
 
   return (
     <div className={filtersVisible ? 'md:grid md:grid-cols-[288px_1fr] gap-8' : ''}>
+      {/* Visibility on a wrapper of ours: until it hydrates, `SallaFilters` renders
+          Salla's filters skeleton without the classes given to it, so on phones a
+          428px sidebar placeholder showed above the products and then collapsed
+          (layout shift). The filters column is desktop-only; phones use the sheet. */}
       {filtersVisible && (
-        <SallaFilters
-          id="filters-menu"
-          className="hidden md:block lg:sticky lg:top-20"
-          filters={filters as never}
-        />
+        <div className="hidden md:block lg:sticky lg:top-20">
+          <SallaFilters id="filters-menu" filters={filters as never} />
+        </div>
       )}
 
       <div className="min-w-0">
@@ -434,6 +443,10 @@ export function ProductListPage({
   const { theme } = useTwilight();
   const navigate = useNavigate();
   const location = useLocation();
+  // `header_style: rukn`: purple cards everywhere, and a category opens with
+  // its own title band (name, description, photo, sub-categories).
+  const rukn = useRuknChrome().header;
+  const band = rukn && source.type === 'categories';
 
   const selectedSort = query.sort;
   const [filtersOpen, setFiltersOpen] = useState(false);
@@ -528,89 +541,103 @@ export function ProductListPage({
   const wideGridClass = !query.filters && view === 'grid' ? ' s-products-list-cols-5' : '';
 
   return (
-    <div
-      key={listKey}
-      className="container px-2.5 mb-10"
-      data-source={isReorder ? 'reorder' : undefined}
-    >
-      {theme?.settings?.product_index_show_breadcrumbs !== false && <Breadcrumb page={page} />}
-
-      <BrandHeader source={source} />
-
-      <HookSlot name="product:list.start" />
-
-      {/* App-block hook `product.index.before_products_group_with_filter` — above the listing */}
-      <BlockHookSlot
-        name="product.index.before_products_group_with_filter"
-        wrapper="s-before-products-list"
-        className="!mt-0"
-        scope={blockScope}
-      />
-
-      <h1 className="font-bold text-xl mb-4" id="page-main-title">
-        {isBrand ? t('common.titles.products') : page.title}
-      </h1>
-
-      {/* Toolbar — one bar: filter show/hide at the start, options at the end */}
-      <MobileStickyToolbar>
-        <CatalogToolbar
-          showFilters={showFilters}
-          filtersHidden={filtersHidden}
-          onToggleFiltersHidden={() => setFiltersHidden(filtersHidden === '1' ? '0' : '1')}
-          onOpenMobileFilters={() => setFiltersOpen(true)}
-          view={view}
-          onViewChange={setView}
-          selectedSort={selectedSort}
-          sortOptionsWithTrans={sortOptionsWithTrans}
-          currentSortLabel={currentSortLabel}
-          onSortChange={handleSortChange}
+    <>
+      {band && (
+        <RuknCategoryBand
+          key={`band-${listKey}`}
+          title={page.title}
+          categoryId={source.value}
+          entity={source.entity as Category | undefined}
         />
-      </MobileStickyToolbar>
-
-      <CatalogGrid
-        filtersVisible={filtersVisible}
-        filters={filters}
-        listKey={`${listKey}${filteredKey}`}
-        filterStatus={filterStatus}
-        onRetry={retryFilters}
-        selectedSort={selectedSort}
-        view={view}
-        products={shownProducts}
-        pagination={{ next: shownNext ?? null }}
-        loader={loader}
-        listLayoutClass={listLayoutClass}
-        wideGridClass={wideGridClass}
-      />
-
-      {/* App-block hook `product.index.after_products_group_with_filter` — below the listing */}
-      <BlockHookSlot
-        name="product.index.after_products_group_with_filter"
-        wrapper="s-after-products-list"
-        scope={blockScope}
-      />
-
-      {showFilters && (
-        <BottomSheet
-          open={filtersOpen}
-          onClose={() => setFiltersOpen(false)}
-          title={t('pages.categories.filters', 'Filters')}
-        >
-          <SallaFilters id="filters-menu-mobile" filters={filters as never} />
-        </BottomSheet>
       )}
+      <div
+        key={listKey}
+        className={`container px-2.5 mb-10${rukn ? ' s-catalog--rukn' : ''}`}
+        data-source={isReorder ? 'reorder' : undefined}
+      >
+        {!band && theme?.settings?.product_index_show_breadcrumbs !== false && (
+          <Breadcrumb page={page} />
+        )}
 
-      <CategoryTestimonials
-        enabled={source.type === 'categories' && !!store?.settings?.category?.testimonial_enabled}
-      />
+        <BrandHeader source={source} />
 
-      {/* App-block hook `product.index.after_testimonials` — after the store-reviews block */}
-      <BlockHookSlot
-        name="product.index.after_testimonials"
-        wrapper="s-after-testimonials"
-        scope={blockScope}
-      />
+        <HookSlot name="product:list.start" />
 
-      <HookSlot name="product:list.end" />
-    </div>
+        {/* App-block hook `product.index.before_products_group_with_filter` — above the listing */}
+        <BlockHookSlot
+          name="product.index.before_products_group_with_filter"
+          wrapper="s-before-products-list"
+          className="!mt-0"
+          scope={blockScope}
+        />
+
+        {!band && (
+          <h1 className="font-bold text-xl mb-4" id="page-main-title">
+            {isBrand ? t('common.titles.products') : page.title}
+          </h1>
+        )}
+
+        {/* Toolbar — one bar: filter show/hide at the start, options at the end */}
+        <MobileStickyToolbar>
+          <CatalogToolbar
+            showFilters={showFilters}
+            filtersHidden={filtersHidden}
+            onToggleFiltersHidden={() => setFiltersHidden(filtersHidden === '1' ? '0' : '1')}
+            onOpenMobileFilters={() => setFiltersOpen(true)}
+            view={view}
+            onViewChange={setView}
+            selectedSort={selectedSort}
+            sortOptionsWithTrans={sortOptionsWithTrans}
+            currentSortLabel={currentSortLabel}
+            onSortChange={handleSortChange}
+          />
+        </MobileStickyToolbar>
+
+        <CatalogGrid
+          filtersVisible={filtersVisible}
+          filters={filters}
+          listKey={`${listKey}${filteredKey}`}
+          filterStatus={filterStatus}
+          onRetry={retryFilters}
+          selectedSort={selectedSort}
+          view={view}
+          products={shownProducts}
+          pagination={{ next: shownNext ?? null }}
+          loader={loader}
+          listLayoutClass={listLayoutClass}
+          wideGridClass={wideGridClass}
+        />
+
+        {/* App-block hook `product.index.after_products_group_with_filter` — below the listing */}
+        <BlockHookSlot
+          name="product.index.after_products_group_with_filter"
+          wrapper="s-after-products-list"
+          scope={blockScope}
+        />
+
+        {showFilters && (
+          <BottomSheet
+            open={filtersOpen}
+            onClose={() => setFiltersOpen(false)}
+            title={t('pages.categories.filters', 'Filters')}
+          >
+            <SallaFilters id="filters-menu-mobile" filters={filters as never} />
+          </BottomSheet>
+        )}
+
+        <CategoryTestimonials
+          enabled={source.type === 'categories' && !!store?.settings?.category?.testimonial_enabled}
+        />
+
+        {/* App-block hook `product.index.after_testimonials` — after the store-reviews block */}
+        <BlockHookSlot
+          name="product.index.after_testimonials"
+          wrapper="s-after-testimonials"
+          scope={blockScope}
+        />
+
+        <HookSlot name="product:list.end" />
+      </div>
+    </>
   );
 }

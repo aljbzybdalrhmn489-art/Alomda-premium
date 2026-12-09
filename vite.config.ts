@@ -41,6 +41,13 @@ export default defineConfig(async () => ({
       'i18next',
     ],
   },
+  // Dev only: pre-bundle the barcode scanner's fallback reader at start-up.
+  // It is reached through a dynamic import the first time the scanner opens,
+  // where Vite would otherwise discover it, re-optimize and reload the page.
+  // No effect on the build: the reader stays in its own lazy chunk.
+  optimizeDeps: {
+    include: ['barcode-detector/ponyfill'],
+  },
   environments: {
     ssr: {
       // The workerd SSR runner can't execute raw CommonJS ("module is not

@@ -46,6 +46,11 @@ vi.mock('@salla.sa/twilight-theme-engine/common', () => ({
   Image: (props: Record<string, unknown>) => (
     <img alt={String(props.alt ?? '')} src={String(props.src ?? '')} />
   ),
+  Link: ({ to, children, className }: { to: string; children?: React.ReactNode; className?: string }) => (
+    <a href={to} className={className}>
+      {children}
+    </a>
+  ),
 }));
 
 vi.mock('../../../app/components/layout/HeaderMainMenu', () => ({
@@ -53,6 +58,11 @@ vi.mock('../../../app/components/layout/HeaderMainMenu', () => ({
 }));
 vi.mock('../../../app/components/layout/HeaderNav', () => ({
   HeaderNav: ({ open }: { open: boolean }) => <nav data-testid="header-nav" data-open={open} />,
+}));
+vi.mock('../../../app/components/layout/RuknNavDrawer', () => ({
+  RuknNavDrawer: ({ open }: { open: boolean }) => (
+    <div data-testid="rukn-nav-drawer" data-open={open} />
+  ),
 }));
 
 const nav = { hasContent: true };
@@ -86,7 +96,7 @@ beforeEach(() => {
     description: '<p>Handmade goods</p>',
     social: { twitter: 'https://x.com/acme' },
   };
-  state.theme = { settings: { header_show_store_info: true } };
+  state.theme = { settings: { header_style: 'classic', header_show_store_info: true } };
   state.isHome = true;
   state.routeIds = [];
   nav.hasContent = true;
@@ -119,6 +129,164 @@ describe('Header', () => {
     expect(brand.querySelector('.sr-only')?.textContent).toBe('Acme');
   });
 
+  it('shows the typographic wordmark instead of the logo when the theme setting asks', () => {
+    state.theme = {
+      settings: {
+        header_wordmark: true,
+        header_wordmark_text: 'ركن روائع الخليج',
+        header_wordmark_latin: 'RUKN RAWAI AL KHALEEJ',
+      },
+    };
+    const { container } = render(<Header />);
+    const brand = container.querySelector('.site-header__brand')!;
+    expect(brand.querySelector('img')).toBeNull();
+    expect(brand.querySelector('.rk-wordmark__name')?.textContent).toBe('ركن روائع الخليج');
+    expect(brand.querySelector('.rk-wordmark__latin')?.textContent).toBe('RUKN RAWAI AL KHALEEJ');
+    // The accessible name stays the store's.
+    expect(brand.querySelector('.sr-only')?.textContent).toBe('Acme');
+  });
+
+  it('falls back to the store name as the wordmark when there is no logo', () => {
+    state.store = { ...state.store, logo: undefined };
+    state.theme = { settings: { header_style: 'classic' } };
+    const { container } = render(<Header />);
+    expect(container.querySelector('.rk-wordmark__name')?.textContent).toBe('Acme');
+    expect(container.querySelector('.rk-wordmark__latin')).toBeNull();
+  });
+
+  it('rukn style: navy variant with menu + search at the start, wishlist + cart at the end', () => {
+    state.theme = {
+      settings: {
+        header_style: 'rukn',
+        header_wordmark: true,
+        header_wordmark_text: 'ركن روائع الخليج',
+        header_wordmark_tagline: 'للعناية والتجميل',
+        header_wordmark_show_logo: true,
+      },
+    };
+    const { container } = render(<Header />);
+    expect(container.querySelector('header.site-header--rukn')).not.toBeNull();
+    const start = container.querySelector('.site-header__nav-toggle')!;
+    const end = container.querySelector('.site-header__actions')!;
+    expect(start.querySelector('.site-header__search')).not.toBeNull();
+    expect(end.querySelector('.site-header__search')).toBeNull();
+    expect(end.querySelector('.site-header__wishlist')?.getAttribute('href')).toBe('/wishlist');
+    // The menu button (the Rukn drawer on phones) replaces the old phone account icon.
+    expect(start.querySelector('button[aria-haspopup="dialog"][aria-expanded]')).not.toBeNull();
+    expect(start.querySelector('.site-header__account-mobile')).toBeNull();
+    // The store's own logo as the emblem, plus the tagline from the settings.
+    expect(container.querySelector('.rk-wordmark__emblem')?.getAttribute('src')).toBe(
+      state.store.logo
+    );
+    expect(container.querySelector('.rk-wordmark__tagline')?.textContent).toBe('للعناية والتجميل');
+  });
+
+  it('rukn style on phones: the menu button opens the Rukn drawer, not the store menu', () => {
+    state.theme = { settings: { header_style: 'rukn' } };
+    const mql = vi.spyOn(window, 'matchMedia').mockImplementation(
+      (query: string) =>
+        ({
+          matches: query === '(max-width: 767px)',
+          media: query,
+          addEventListener: () => {},
+          removeEventListener: () => {},
+        }) as unknown as MediaQueryList
+    );
+    const { getByLabelText, getByTestId } = render(<Header />);
+    fireEvent.click(getByLabelText('Menu'));
+    expect(getByTestId('rukn-nav-drawer').getAttribute('data-open')).toBe('true');
+    expect(getByTestId('header-nav').getAttribute('data-open')).toBe('false');
+    mql.mockRestore();
+  });
+
+  it('rukn style on wider screens: the menu button keeps the store menu drawer', () => {
+    state.theme = { settings: { header_style: 'rukn' } };
+    const mql = vi.spyOn(window, 'matchMedia').mockImplementation(
+      (query: string) =>
+        ({
+          matches: false,
+          media: query,
+          addEventListener: () => {},
+          removeEventListener: () => {},
+        }) as unknown as MediaQueryList
+    );
+    const { getByLabelText, getByTestId } = render(<Header />);
+    fireEvent.click(getByLabelText('Menu'));
+    expect(getByTestId('header-nav').getAttribute('data-open')).toBe('true');
+    expect(getByTestId('rukn-nav-drawer').getAttribute('data-open')).toBe('false');
+    mql.mockRestore();
+  });
+
+  describe('delivery location entry (Salla picker)', () => {
+    const picker = { features: ['bullet-delivery-v2'], settings: { bullet_delivery: { enabled: true } } };
+
+    it('rukn home: shows the entry in the header and reserves its height from the server render', () => {
+      state.theme = { settings: { header_style: 'rukn' } };
+      state.store = { ...state.store, ...picker };
+      state.routeIds = [HOME_ROUTE_ID];
+      const html = renderToString(<Header />);
+      expect(html).toContain('site-header--delivery');
+      expect(html).toContain('site-header__delivery');
+      expect(html).toContain('Choose delivery location');
+    });
+
+    it('stays off the header on other pages, without the picker, and without the rukn look', () => {
+      state.theme = { settings: { header_style: 'rukn' } };
+      state.store = { ...state.store, ...picker };
+      state.routeIds = ['/{-$locale}/cart'];
+      expect(render(<Header />).container.querySelector('.site-header__delivery')).toBeNull();
+
+      state.routeIds = [HOME_ROUTE_ID];
+      state.store = { ...state.store, settings: { bullet_delivery: { enabled: false } } };
+      expect(render(<Header />).container.querySelector('.site-header__delivery')).toBeNull();
+
+      state.store = { ...state.store, ...picker };
+      state.theme = { settings: { header_style: 'classic' } };
+      expect(render(<Header />).container.querySelector('.site-header__delivery')).toBeNull();
+    });
+
+    it("leaves the entry to Salla's own header button when that is on (one entry point)", () => {
+      state.theme = { settings: { header_style: 'rukn' } };
+      state.store = {
+        ...state.store,
+        features: ['bullet-delivery-v2'],
+        settings: { bullet_delivery: { enabled: true, header_access_point: true } },
+      };
+      state.routeIds = [HOME_ROUTE_ID];
+      const { container } = render(<Header />);
+      expect(container.querySelector('.site-header__delivery')).toBeNull();
+      expect(container.querySelector('.site-header--delivery')).toBeNull();
+    });
+
+    it("opens Salla's picker through its documented event", () => {
+      state.theme = { settings: { header_style: 'rukn' } };
+      state.store = { ...state.store, ...picker, shipping: { delivery_location: { city: 'الرياض', district: 'النرجس' } } };
+      state.routeIds = [HOME_ROUTE_ID];
+      const emit = vi.fn();
+      const prev = (window as unknown as { salla?: unknown }).salla;
+      (window as unknown as { salla: unknown }).salla = { event: { emit, dispatch: vi.fn() } };
+      const { container } = render(<Header />);
+      const btn = container.querySelector('.site-header__delivery button') as HTMLButtonElement;
+      expect(btn.textContent).toContain('النرجس، الرياض');
+      fireEvent.click(btn);
+      expect(emit).toHaveBeenCalledWith('salla::bullet-delivery.modal.open.requested');
+      (window as unknown as { salla: unknown }).salla = prev;
+    });
+  });
+
+  it('uses the Rukn header when header_style was never saved (the theme default)', () => {
+    state.theme = { settings: {} };
+    expect(render(<Header />).container.querySelector('.site-header--rukn')).toBeTruthy();
+  });
+
+  it('keeps the classic header when the merchant picks it', () => {
+    state.theme = { settings: { header_style: 'classic' } };
+    const { container } = render(<Header />);
+    expect(container.querySelector('.site-header--rukn')).toBeNull();
+    expect(container.querySelector('.site-header__wishlist')).toBeNull();
+    expect(container.querySelector('.site-header__actions .site-header__search')).not.toBeNull();
+  });
+
   it('drops the menu button when the menu would open empty', () => {
     nav.hasContent = false;
     const { container, queryByLabelText } = render(<Header />);
@@ -148,7 +316,7 @@ describe('Header', () => {
 
   it('hides the store info row when header_show_store_info is unset', () => {
     state.routeIds = [HOME_ROUTE_ID];
-    state.theme = { settings: {} };
+    state.theme = { settings: { header_style: 'classic' } };
     const { container } = render(<Header />);
     expect(container.querySelector('.site-header__intro')).toBeNull();
   });
@@ -219,7 +387,7 @@ describe('Header', () => {
   });
 
   it('server-renders one <h1> on the homepage: the store name in the logo link when the intro row is off', () => {
-    state.theme = { settings: {} };
+    state.theme = { settings: { header_style: 'classic' } };
     state.routeIds = [HOME_ROUTE_ID];
     const html = renderToString(<Header />);
 

@@ -35,3 +35,13 @@ describe('withImageFallback', () => {
     expect(pick({ image: { url: '', alt: 'Shoe' } }).product.image.alt).toBe('Shoe');
   });
 });
+
+describe('PRODUCT_IMAGE_PLACEHOLDER', () => {
+  it('ships with the theme: an inline SVG, not a file on another theme\'s CDN folder', () => {
+    expect(PRODUCT_IMAGE_PLACEHOLDER.startsWith('data:image/svg+xml,')).toBe(true);
+    expect(PRODUCT_IMAGE_PLACEHOLDER).not.toMatch(/cdn\.assets\.salla\.network/);
+    expect(decodeURIComponent(PRODUCT_IMAGE_PLACEHOLDER.slice('data:image/svg+xml,'.length))).toMatch(
+      /^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg"[^>]*>.*<\/svg>$/
+    );
+  });
+});

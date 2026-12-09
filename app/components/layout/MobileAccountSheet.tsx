@@ -233,13 +233,23 @@ function SettingsList({
   );
 }
 
+/** Whether the store set any contact {@link ContactsList} would show (its rows' own conditions). */
+export function hasContacts(
+  contacts:
+    | { telegram?: string; email?: string; mobile?: string; phone?: string; whatsapp?: string }
+    | null
+    | undefined
+): boolean {
+  return !!(contacts?.telegram || contacts?.email || contacts?.mobile || contacts?.phone || contacts?.whatsapp);
+}
+
 /**
  * Contacts card: one row per {@link StoreContacts} field the merchant actually
  * set -- an empty/missing field drops its row, not just its value, and the
  * whole card renders nothing when none are set (same "section only if it has
  * something to show" rule the footer's own contacts row applies).
  */
-function ContactsList() {
+export function ContactsList() {
   const { store } = useTwilight();
   const { t } = useTranslation();
   const contacts = store?.contacts;

@@ -1,0 +1,435 @@
+/* =========================================================================
+   Rukn Rawai Al Khaleej — reference design chrome (every page).
+   Royal purple + gold header (`header_style: rukn`) and bottom bar
+   (`mobile_bar_style: rukn`). Both are opt-in theme settings: with the
+   defaults nothing here applies. Tokens are shared with `rukn-home.scss`.
+   Markup: Header.tsx, MobileBottomBar.tsx.
+   ========================================================================= */
+
+:root {
+  --rk2-royal: #3b1f4f;
+  --rk2-royal-deep: #241230;
+  --rk2-royal-soft: #5b3672;
+  --rk2-gold: #c9a25a;
+  --rk2-gold-light: #ecd59e;
+  --rk2-gold-deep: #a57a33;
+  --rk2-gold-grad: linear-gradient(135deg, #f3dea4 0%, #d6b067 45%, #b2853b 100%);
+  --rk2-ivory: #fbf8f5;
+  --rk2-blush: #f7eeec;
+  --rk2-ink: #2e1a3c;
+  --rk2-ink-soft: #4a3854;
+  --rk2-muted: #6e6077;
+  --rk2-line: rgb(59 31 79 / 8%);
+  --rk2-card-shadow: 0 10px 30px -14px rgb(59 31 79 / 22%);
+  --rk2-font: 'Cairo', var(--font-main), sans-serif;
+  --rk2-radius: 18px;
+}
+
+/* Rukn look (`header_style: rukn`, ThemeLayout.tsx): royal purple is the
+   primary colour of every page inside the layout, in place of the store's own
+   (buttons, links, active states, the Salla web components that read it). */
+.theme-rukn {
+  --color-primary: var(--rk2-royal);
+  --color-primary-dark: var(--rk2-royal-deep);
+  --color-primary-light: var(--rk2-royal-soft);
+  --color-primary-reverse: #ffffff;
+}
+
+/* Rukn look: Cairo is the font of every page (the identity's font), in place
+   of the store font picked in the Salla dashboard. `--font-main` is what the
+   page and Salla's web components read; set on <body> (and the layout root,
+   for the first paint) it wins over the store's value on <html>. The brand
+   wordmark keeps its own display faces (`--rk-font-display`). */
+body.theme-rukn,
+.theme-rukn {
+  --font-main: 'Cairo', system-ui, sans-serif;
+
+  font-family: var(--font-main);
+}
+
+/* Block headings outside the Rukn home blocks (the product page's related
+   products, engine blocks) read the classic layer's display face (`base.scss`);
+   in the Rukn look they are Cairo like the rest of the page. */
+.theme-rukn :is(.s-block__title h2, .s-products-carousel__title, .s-block__title .right-side h2) {
+  font-family: var(--rk2-font);
+}
+
+/* The Rukn product card: white tile, gold hairline, purple name, price and
+   pill button. Used by the home offers block (`rukn-home.scss`) and every
+   product list with the rukn header (`rukn-pages.scss`). */
+@mixin rk2-product-card {
+  .s-product-card-entry {
+    position: relative;
+    background: #ffffff;
+    border: 1px solid rgb(201 162 90 / 16%);
+    border-radius: var(--rk2-radius);
+    box-shadow: var(--rk2-card-shadow);
+    padding: 0.5rem;
+    height: 100%;
+  }
+
+  .s-product-card-vertical .s-product-card-image,
+  .s-product-card-image {
+    border-radius: 14px;
+    background: linear-gradient(160deg, #ffffff 0%, #f5eeec 100%);
+  }
+
+  .s-product-card-content-title a {
+    color: var(--rk2-royal);
+    font-weight: 700;
+  }
+
+  .s-product-card-sale-price h4,
+  .s-product-card-price {
+    color: var(--rk2-royal);
+    font-weight: 800;
+  }
+
+  .s-product-card-content-footer .s-button-btn {
+    background: var(--rk2-royal);
+    border-color: var(--rk2-royal);
+    color: #ffffff;
+    border-radius: 999px;
+
+    &:hover {
+      background: var(--rk2-royal-soft);
+      border-color: var(--rk2-royal-soft);
+    }
+  }
+
+  /* Vertical cards: the heart sits on the photo's corner, as in the reference,
+     so "Add to cart" keeps the whole footer and its full label. */
+  .s-product-card-vertical .s-product-card-content-footer {
+    .s-product-card-wishlist-btn {
+      position: absolute;
+      z-index: 3;
+      inset-block-start: 1rem;
+      inset-inline-end: 1rem;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: rgb(255 255 255 / 92%);
+      box-shadow: 0 4px 12px -6px rgb(59 31 79 / 40%);
+      color: var(--rk2-royal);
+    }
+
+    > :first-child,
+    salla-add-product-button,
+    .s-button-btn {
+      flex: 1 1 auto;
+      width: 100%;
+    }
+
+    /* the full label still fits the narrow cards of phones (two a row) and
+       tablets (three a row beside the filter column) */
+    @media (max-width: 399px), (min-width: 768px) and (max-width: 1023px) {
+      .s-button-btn {
+        padding-inline: 0.5rem;
+        font-size: 0.75rem;
+      }
+    }
+
+    /* the heart's wrapper keeps no room in the row. Only the heart's: once
+       clicked, <salla-button> copies its own `s-button-wrap` class onto the
+       "Add to cart" button inside it, which must keep its full width. */
+    .s-button-wrap:has(> .s-product-card-wishlist-btn) {
+      flex: 0 0 0;
+      width: 0;
+    }
+  }
+
+  /* place the heart against the card, not the text column */
+  .s-product-card-vertical .s-product-card-content {
+    position: static;
+  }
+}
+
+/* ---------- Header ---------- */
+.site-header--rukn {
+  font-family: var(--rk2-font);
+
+  .site-header__bar-outer {
+    border: 0;
+    /* room for the curved gold edge that hangs below the bar */
+    padding-block-end: 6px;
+    /* Reserve the bar's full un-scrolled height (96px + the 6px edge): the base
+       reserve (72 / 88px) is the classic bar's, so when the taller Rukn bar
+       turned fixed on scroll the page jumped up 30 / 14px (layout shift). */
+    min-height: 102px;
+  }
+
+  .site-header__bar,
+  .site-header__bar.is-scrolled {
+    --rk-header-ink: #ffffff;
+    --rk-header-accent: var(--rk2-gold-light);
+    background:
+      radial-gradient(120% 160% at 50% -40%, var(--rk2-royal-soft) 0%, transparent 60%),
+      linear-gradient(180deg, var(--rk2-royal) 0%, var(--rk2-royal-deep) 100%);
+    color: #ffffff;
+    border: 0;
+    /* the soft downward curve of the reference, traced by a gold hairline */
+    border-end-start-radius: 50% 22px;
+    border-end-end-radius: 50% 22px;
+    box-shadow:
+      0 2px 0 0 var(--rk2-gold),
+      0 14px 30px -18px rgb(36 18 48 / 70%);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  .site-header__bar-inner {
+    min-height: 96px;
+    gap: 0.5rem;
+  }
+
+  .site-header__bar.is-scrolled .site-header__bar-inner {
+    min-height: 64px;
+  }
+
+  .header-action,
+  .header-action:hover {
+    color: #ffffff;
+  }
+
+  .header-action:hover {
+    background: rgb(255 255 255 / 10%);
+  }
+
+  .header-action:focus-visible {
+    outline: 2px solid var(--rk2-gold-light);
+    outline-offset: 2px;
+  }
+
+  .header-action svg {
+    width: 26px;
+    height: 26px;
+  }
+
+  .site-header__nav-toggle,
+  .site-header__actions {
+    gap: 0.25rem;
+  }
+
+  /* Cart count: a gold coin, as in the reference. */
+  .s-cart-summary-count {
+    background: var(--rk2-gold-grad) !important;
+    color: var(--rk2-royal-deep);
+    font-weight: 700;
+    top: -4px !important;
+    bottom: auto;
+    inset-inline-end: -4px;
+    left: auto;
+    transform: none;
+    width: 18px;
+    height: 18px;
+  }
+
+  .s-user-menu-login-btn,
+  .s-user-menu-trigger {
+    color: #ffffff;
+  }
+}
+
+/* Phones: the menu button opens the Rukn drawer (with the account card);
+   desktop keeps `<salla-user-menu>`. Home shows the cart in the bar again
+   (header.scss hides it for the classic look, where the bottom bar carries it). */
+
+@media (max-width: 767px) {
+  .site-header--rukn.site-header--home .site-header__actions salla-cart-summary {
+    display: inline-flex;
+  }
+
+  /* header.scss hides every button in the start cell on phones (the classic
+     bottom bar opens the menu). The rukn bar keeps its menu button (it opens
+     the Rukn drawer, `RuknNavDrawer.tsx`) and its search button there. */
+  .site-header--rukn .site-header__nav-toggle .header-action {
+    display: inline-flex;
+  }
+}
+
+/* The cart web component inks its own wrapper; white on the purple bar. */
+.site-header--rukn .s-cart-summary-wrapper,
+.site-header--rukn salla-cart-summary {
+  color: #ffffff;
+  background: transparent;
+}
+
+/* Wordmark: emblem, gold display name, spaced Latin line, tagline with rules. */
+/* The phone menu drawer's brand band (`rukn-drawer.scss`) shows the same wordmark. */
+.site-header--rukn .rk-wordmark,
+.rk2-drawer__brand .rk-wordmark {
+  gap: 0.1rem;
+
+  &__emblem {
+    display: block;
+    height: 30px;
+    width: auto;
+    max-width: 72px;
+    object-fit: contain;
+    margin-block-end: 0.15rem;
+  }
+
+  &__name {
+    font-size: clamp(1.25rem, 5vw, 2rem);
+    line-height: 1.35;
+    background: var(--rk2-gold-grad);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  &__latin {
+    margin-block-start: 0.05rem;
+    font-size: 0.5625rem;
+    letter-spacing: 0.28em;
+    color: #ffffff;
+  }
+
+  &__tagline {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-block-start: 0.3rem;
+    font-family: var(--rk2-font);
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.5;
+    color: var(--rk2-gold-light);
+
+    &::before,
+    &::after {
+      content: '';
+      inline-size: 1.25rem;
+      block-size: 1px;
+      background: currentColor;
+      opacity: 0.7;
+    }
+  }
+}
+
+.site-header--rukn .site-header__bar.is-scrolled .rk-wordmark {
+  .rk-wordmark__emblem,
+  .rk-wordmark__tagline {
+    display: none;
+  }
+}
+
+/* Phones outside the home page collapse the bar (`04-components/header.scss`):
+   no reserve there either. */
+@media (max-width: 767px) {
+  .site-header--rukn:not(.site-header--home) .site-header__bar-outer,
+  .site-header--rukn.site-header--product .site-header__bar-outer {
+    min-height: 0;
+  }
+}
+
+/* ---------- Mobile bottom bar ---------- */
+.mobile-bottom-bar--rukn {
+  padding: 0;
+
+  .mobile-bottom-bar__inner {
+    max-width: none;
+    height: calc(64px + var(--safe-bottom));
+    padding: 0 4px var(--safe-bottom);
+    gap: 0;
+    justify-content: space-around;
+    border: 0;
+    border-radius: 22px 22px 0 0;
+    background:
+      radial-gradient(120% 140% at 50% 140%, var(--rk2-royal-soft) 0%, transparent 60%),
+      linear-gradient(180deg, var(--rk2-royal) 0%, var(--rk2-royal-deep) 100%);
+    box-shadow:
+      0 -2px 0 0 var(--rk2-gold),
+      0 -12px 30px -16px rgb(36 18 48 / 60%);
+  }
+
+  .mobile-bottom-bar__item,
+  .mobile-bottom-bar__item.is-active {
+    flex: 1 1 0;
+    flex-direction: column;
+    gap: 3px;
+    height: 56px;
+    min-width: 0;
+    padding: 0 2px;
+    border-radius: 14px;
+    background: transparent;
+    color: rgb(255 255 255 / 88%);
+    font-family: var(--rk2-font);
+  }
+
+  .mobile-bottom-bar__item.is-active {
+    color: var(--rk2-gold-light);
+
+    &::after {
+      content: '';
+      position: absolute;
+      inset-block-end: 2px;
+      inline-size: 22px;
+      block-size: 2px;
+      border-radius: 2px;
+      background: var(--rk2-gold-grad);
+    }
+  }
+
+  .mobile-bottom-bar__label,
+  .mobile-bottom-bar__item.is-active .mobile-bottom-bar__label {
+    max-width: 100%;
+    margin: 0;
+    opacity: 1;
+    transform: none;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.5;
+    text-overflow: ellipsis;
+    transition: none;
+  }
+
+  .mobile-bottom-bar__badge,
+  .mobile-bottom-bar__item.is-active .mobile-bottom-bar__badge {
+    top: -6px;
+    bottom: auto;
+    border-color: var(--rk2-royal);
+    background: var(--rk2-gold-grad);
+    color: var(--rk2-royal-deep);
+  }
+}
+
+/* The frosted fade under the floating classic pill isn't needed under a solid bar. */
+body:has(.mobile-bottom-bar--rukn) .mobile-bottom-bar-scrim {
+  display: none;
+}
+
+/* Phones: header.scss collapses the bar away from home. The categories index
+   and a category list (`site-header--band`, Header.tsx) keep the purple bar,
+   which their title band continues; the account icon there opens the bottom
+   bar's sheet, so the header's `<salla-user-menu>` stays mounted but out of
+   view, as on home. */
+@media (max-width: 767px) {
+  .site-header--rukn.site-header--band {
+    /* the bar's full height (96px + its 6px edge), as on home: no jump when it pins */
+    .site-header__bar-outer {
+      min-height: 102px;
+    }
+
+    .site-header__bar {
+      height: auto;
+      overflow: visible;
+      visibility: visible;
+    }
+
+    .site-header__actions salla-user-menu {
+      position: absolute;
+      width: 0;
+      height: 0;
+      overflow: hidden;
+      visibility: hidden;
+    }
+  }
+}
+
+/* The title band tucks under the header's curved edge (`rukn-pages.scss`):
+   the header stays on top of it. Same layer as the pinned bar (z-40). */
+.site-header--rukn.site-header--band .site-header__bar-outer {
+  position: relative;
+  z-index: 40;
+}

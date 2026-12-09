@@ -2,27 +2,36 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Money, CartItem as CartItemType } from '@salla.sa/twilight-theme-engine/types';
 import { useTranslation } from '@salla.sa/twilight-theme-engine/i18n';
 import { useMoney } from '@salla.sa/twilight-theme-engine/hooks/useMoney';
+import { useNumber } from '@salla.sa/twilight-theme-engine/hooks';
+import { useWishlist } from '@salla.sa/twilight-theme-engine/hooks/useWishlist';
 import { Link, Image } from '@salla.sa/twilight-theme-engine/common';
 import { SallaCartItemOffers } from '@salla.sa/twilight-components-react/cart-item-offers';
 import { Delete01Icon, MinusIcon, PlusIcon } from '../icons';
 import { ProductOptionsPanel, type PanelOption } from '../common/ProductOptionsPanel';
+import { discountPercent } from '../product/DiscountBadge';
+import { WishlistHeartButton } from '../product/WishlistHeartButton';
 
 interface CartItemProps {
   item: CartItemType;
   isFirst?: boolean;
   /** Called after a successful quantity change / delete so the page can refetch. */
   onMutated?: () => void;
+  /** Called once the item is deleted (the page offers an undo for simple products). */
+  onDeleted?: (item: CartItemType) => void;
 }
 
 /**
- * Theme fork of the engine `CartItem`.
+ * Theme fork of the engine `CartItem` — the Rukn cart card.
  *
  * Differences from upstream:
- *  - flat row (border-separated) instead of a padded `bg-white` card;
- *  - the "Total:" label is dropped (the cart-page column heading covers it);
- *  - the delete control is a plain trash icon at the row end, not a red icon
- *    button in the corner.
- * Upgrade notes: `FORKS.md`.
+ *  - a card: photo (with the native wishlist heart) on one side; name, the real
+ *    discount percentage, price and struck-out old price, offers, then the
+ *    quantity stepper and a quiet delete button on the other;
+ *  - the line total shows only where it differs from the price (quantity > 1,
+ *    offer pricing) or the item is out of stock;
+ *  - quantity, delete and options still go straight to `salla.cart` / the SDK
+ *    form handler, as upstream.
+ * Upgrade notes: `FORKS.md`. Styling: `06-brand/rukn-cart.scss`.
  */
 function toNumber(value: number | Money | undefined): number | undefined {
   if (value === undefined) return undefined;
@@ -146,53 +155,74 @@ function CartQuantity({
   );
 }
 
-/** Name + price/offer badges + weight — the left column's text block. */
+/** Whole-percent discount of a cart line, from its own Salla prices (never invented). Exported for tests. */
+export function itemDiscountPercent(item: CartItemType): number | null {
+  // A sale: its regular price. An offer (Salla's special offers): the product's pre-offer price.
+  const regular = item.is_on_sale ? item.original_price : item.offer ? item.product_price : undefined;
+  if (regular === undefined) return null;
+  return discountPercent({
+    is_on_sale: true,
+    regular_price: toNumber(regular),
+    sale_price: toNumber(item.price),
+  } as never);
+}
+
+/**
+ * "Save 55%": the label is the theme's (`blocks.rukn.cart_discount_pct`, `:pct`
+ * replaced), the number in the store's numerals and kept left-to-right so the
+ * sign stays after it in Arabic.
+ */
+function DiscountPill({ pct }: { pct: number }) {
+  const { t } = useTranslation();
+  const { toArabic, useArabicNumerals } = useNumber();
+  const [before, after = ''] = t('blocks.rukn.cart_discount_pct', 'Save :pct').split(':pct');
+  return (
+    <span className="rk2-cartitem__badge">
+      {before}
+      <bdi dir="ltr">{useArabicNumerals ? toArabic(pct) : pct}%</bdi>
+      {after}
+    </span>
+  );
+}
+
+/** Name, discount badge, prices, weight and offers — the card's text block. */
 function CartItemInfo({ item }: { item: CartItemType }) {
   const { t } = useTranslation();
   const { format } = useMoney();
+  const pct = itemDiscountPercent(item);
+  // One struck-out price: the sale's regular price, else the pre-offer price.
+  const was = item.is_on_sale ? item.original_price : item.offer ? item.product_price : undefined;
 
   return (
-    <div className="space-y-1">
-      <div className="text-gray-900 leading-6 text-lg font-bold">
-        <Link to={item.url} className="text-base">
-          {item.product_name}
-        </Link>
-      </div>
-
-      <div className="flex items-center gap-2 flex-wrap">
-        {item.offer && (
-          <span className="text-sm text-gray-500 line-through item-regular-price">
-            {format(toNumber(item.product_price), {
-              currency: moneyCurrency(item.product_price),
-            })}
-          </span>
-        )}
-
-        {item.is_on_sale && (
-          <span className="inline-flex gap-1 leading-4 text-sm text-gray-500 line-through item-original-price">
-            {format(toNumber(item.original_price), {
-              currency: moneyCurrency(item.original_price),
-            })}
-          </span>
-        )}
-
-        <span
-          className={`inline-flex gap-1 leading-4 item-price ${item.has_discount ? 'text-red-800' : 'text-sm text-gray-500'}`}
-        >
-          {format(toNumber(item.price), { currency: moneyCurrency(item.price) })}
-        </span>
+    <>
+      <div className="rk2-cartitem__top">
+        <h3 className="rk2-cartitem__name">
+          <Link to={item.url}>{item.product_name}</Link>
+        </h3>
+        {pct !== null && <DiscountPill pct={pct} />}
       </div>
 
       {item.weight_label && (
-        <p className="text-sm text-gray-500">
+        <p className="rk2-cartitem__meta">
           {t('pages.products.weight')}: <span>{item.weight_label}</span>
         </p>
       )}
 
+      <div className="rk2-cartitem__prices">
+        <span className={`rk2-cartitem__price item-price${item.has_discount ? ' is-sale' : ''}`}>
+          {format(toNumber(item.price), { currency: moneyCurrency(item.price) })}
+        </span>
+        {was !== undefined && toNumber(was) !== toNumber(item.price) && (
+          <s className={`rk2-cartitem__was ${item.is_on_sale ? 'item-original-price' : 'item-regular-price'}`}>
+            {format(toNumber(was), { currency: moneyCurrency(was) })}
+          </s>
+        )}
+      </div>
+
       {item.offer && !item.detailed_offers?.length && (
-        <span className="old-offers flex items-center gap-1 mx-1.5">
-          <i className="sicon-discount-calculator text-gray-500 offer-icon"></i>
-          <span className="text-sm text-gray-500 offer-name">{item.offer.names}</span>
+        <span className="rk2-cartitem__offer old-offers">
+          <i className="sicon-discount-calculator offer-icon" aria-hidden="true"></i>
+          <span className="offer-name">{item.offer.names}</span>
         </span>
       )}
 
@@ -204,7 +234,7 @@ function CartItemInfo({ item }: { item: CartItemType }) {
           offers={JSON.stringify(item.detailed_offers)}
         />
       )}
-    </div>
+    </>
   );
 }
 
@@ -262,7 +292,23 @@ function cartItemTotalLabel(
     : format(toNumber(item.total), { currency: moneyCurrency(item.total) });
 }
 
-export function CartItem({ item, isFirst = false, onMutated }: CartItemProps) {
+/** The native wishlist heart on the photo (the engine's `useWishlist`, same as product cards). */
+function CartItemWishlist({ productId }: { productId: number }) {
+  const { t } = useTranslation();
+  const wishlist = useWishlist();
+  const added = wishlist.has(productId);
+  return (
+    <WishlistHeartButton
+      productId={productId}
+      ariaLabel={t('pages.wishlist.toggle', 'Add or remove to wishlist')}
+      pressed={added}
+      className={`rk2-cartitem__wish${added ? ' is-added' : ''}`}
+      onClick={() => wishlist.toggle(productId)}
+    />
+  );
+}
+
+export function CartItem({ item, isFirst = false, onMutated, onDeleted }: CartItemProps) {
   const { t } = useTranslation();
   const { format } = useMoney();
   const [deleting, setDeleting] = useState(false);
@@ -306,6 +352,7 @@ export function CartItem({ item, isFirst = false, onMutated }: CartItemProps) {
     setDeleting(true);
     try {
       await window.salla?.cart.deleteItem(item.id);
+      onDeleted?.(item);
       // Prefer a refetch (also refreshes the summary); fall back to dropping the row.
       if (onMutated) onMutated();
       else setRemoved(true);
@@ -318,61 +365,67 @@ export function CartItem({ item, isFirst = false, onMutated }: CartItemProps) {
   if (removed) return null;
 
   const isFreeProduct = toNumber(item.price) === 0 && item.has_discount;
+  const productId = Number(item.product_id);
+  // The line total only where it says something the price does not.
+  const showTotal =
+    !item.is_available || item.quantity > 1 || toNumber(item.total) !== toNumber(item.price);
 
   return (
-    <form ref={formRef} onChange={handleChange} id={`item-${item.id}`}>
-      <section className="cart-item relative border-b border-gray-200 pb-6 mb-6">
+    <form ref={formRef} onChange={handleChange} id={`item-${item.id}`} className="rk2-cartform">
+      <article
+        className={`cart-item rk2-cartitem${deleting ? ' is-deleting' : ''}${item.is_available ? '' : ' is-unavailable'}`}
+      >
         <input type="hidden" name="id" value={item.id} />
 
-        <div className="md:flex rtl:space-x-reverse md:space-x-12 items-start justify-between mb-4 last:mb-0">
-          <div className="flex flex-1 rtl:space-x-reverse space-x-4">
-            <Link to={item.url} className="relative overflow-hidden shrink-0">
-              <Image
-                src={item.product_image}
-                alt={item.product_name}
-                className="flex-none w-24 h-20 object-center object-cover"
-                aspectRatio="6/5"
-                priority={isFirst}
-              />
+        <div className="rk2-cartitem__media">
+          <Link to={item.url} className="rk2-cartitem__img">
+            <Image
+              src={item.product_image}
+              alt={item.product_name}
+              className="h-full w-full object-cover"
+              aspectRatio="1/1"
+              priority={isFirst}
+            />
+            {isFreeProduct && (
+              <span className="rk2-cartitem__free">{t('pages.loyalty_program.free_product', 'Free')}</span>
+            )}
+          </Link>
+          {productId > 0 && <CartItemWishlist productId={productId} />}
+        </div>
 
-              {isFreeProduct && (
-                <div className="free-ribbon absolute top-[11px] right-[-38px] w-32 bg-red-600 text-white text-xs font-bold text-center py-1 rotate-45 shadow-md">
-                  {t('pages.loyalty_program.free_product', 'Free')}
-                </div>
-              )}
-            </Link>
+        <div className="rk2-cartitem__body">
+          <CartItemInfo item={item} />
 
-            <CartItemInfo item={item} />
-          </div>
-
-          <div className="cart-item__controls mt-5 md:mt-0 flex gap-6 md:gap-8 justify-between items-center md:items-start">
+          <div className="rk2-cartitem__controls cart-item__controls">
             <CartItemQuantity item={item} disabled={deleting} onChange={changeQuantity} />
-
-            <p className="flex-none font-bold">
-              {/* label shows on mobile only — desktop has the column heading */}
-              <span className="md:hidden">{t('blocks.cart.item_total', 'Total')}: </span>
-              <span className="inline-block item-total">{cartItemTotalLabel(item, format, t)}</span>
-            </p>
-
             <button
               type="button"
-              className="cart-item__delete shrink-0 text-gray-400 transition-colors hover:text-red-600"
+              className="rk2-cartitem__delete cart-item__delete"
               aria-label={t('common.elements.remove', 'Remove from the cart')}
               aria-busy={deleting}
               disabled={deleting}
               onClick={handleDelete}
             >
               {deleting ? (
-                <span className="cart-item__delete-spinner" aria-hidden="true" />
+                <span className="rk2-spinner" aria-hidden="true" />
               ) : (
-                <Delete01Icon aria-hidden="true" className="h-5 w-5" />
+                <Delete01Icon aria-hidden="true" />
               )}
             </button>
           </div>
-        </div>
 
-        {item.options && item.options.length > 0 && (
-          // The cart API sends the full option objects `<salla-product-options>` renders.
+          {showTotal && (
+            <p className={`rk2-cartitem__total${item.is_available ? '' : ' is-out'}`}>
+              {item.is_available && <span>{t('blocks.cart.item_total', 'Total')}: </span>}
+              <span className="item-total">{cartItemTotalLabel(item, format, t)}</span>
+            </p>
+          )}
+        </div>
+      </article>
+
+      {item.options && item.options.length > 0 && (
+        // The cart API sends the full option objects `<salla-product-options>` renders.
+        <div className="rk2-cartitem__options">
           <ProductOptionsPanel options={item.options as unknown as PanelOption[]}>
             {/* Raw element, not the React wrapper: the wrapper assigns `options` after the
                 element's constructor has run, so it falls back to fetching the product's
@@ -385,8 +438,8 @@ export function CartItem({ item, isFirst = false, onMutated }: CartItemProps) {
               product-id={item.product_id}
             />
           </ProductOptionsPanel>
-        )}
-      </section>
+        </div>
+      )}
     </form>
   );
 }

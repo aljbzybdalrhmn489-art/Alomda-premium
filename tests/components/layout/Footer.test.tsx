@@ -12,6 +12,11 @@ const state = {
   modalPending: false,
 };
 
+// Not the home page: the classic footer is the same on every page.
+vi.mock('../../../app/hooks/useRuknChrome', async (importOriginal) => ({
+  ruknLook: (await importOriginal<typeof import('../../../app/hooks/useRuknChrome')>()).ruknLook,
+  useIsHomeRoute: () => false,
+}));
 vi.mock('@salla.sa/twilight-theme-engine/providers', () => ({
   useTwilight: () => ({ store: state.store, theme: state.theme }),
 }));
@@ -62,7 +67,8 @@ function renderFooter(inSheet = false) {
 
 beforeEach(() => {
   state.store = { name: 'Acme', contacts: { whatsapp: '+966500000000', email: 'a@b.c' } };
-  state.theme = { settings: {} };
+  // These cover the classic footer; the Rukn one is `RuknFooter.test.tsx`.
+  state.theme = { settings: { footer_style: 'classic' } };
   state.footerMenu = [{ id: 1, title: 'About', url: '/about' }];
   state.modalPending = false;
 });
@@ -119,7 +125,7 @@ describe('Footer', () => {
   });
 
   it('keeps the compact contacts row in the centered layout', () => {
-    state.theme = { settings: { footer_layout: 'centered' } };
+    state.theme = { settings: { footer_style: 'classic', footer_layout: 'centered' } };
     renderFooter();
     expect(screen.getByTestId('contacts-row')).toBeTruthy();
   });

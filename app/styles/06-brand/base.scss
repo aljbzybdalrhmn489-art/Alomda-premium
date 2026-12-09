@@ -1,0 +1,497 @@
+/* =========================================================================
+   Rukn Rawai Al Khaleej — global brand layer
+   Loaded last (app.scss, critical.scss, critical-product.scss), so it refines
+   the theme's existing component styles without rewriting them. Only colour,
+   type, spacing, shape and motion change here: markup and behaviour stay the
+   engine's / theme's own. Logical properties throughout (RTL first).
+   ========================================================================= */
+
+/* ---------- Base ---------- */
+body {
+  color: var(--rk-ink);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: var(--rk-rose-soft);
+  color: var(--rk-velvet);
+}
+
+:focus-visible {
+  outline: 2px solid var(--rk-rose);
+  outline-offset: 3px;
+}
+
+/* Shared eyebrow: small champagne caps with a hairline before it. */
+.rk-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--rk-rose-deep);
+
+  &::before {
+    content: '';
+    inline-size: 2rem;
+    block-size: 1px;
+    background: currentColor;
+    opacity: 0.6;
+  }
+}
+
+[dir='rtl'] .rk-eyebrow {
+  letter-spacing: 0.02em;
+  font-size: 0.8125rem;
+}
+
+/* Buttons used by the theme's own brand blocks. */
+.rk-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-block-size: 3.25rem;
+  padding-inline: 2rem;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  transition:
+    background-color var(--rk-dur) var(--rk-ease),
+    color var(--rk-dur) var(--rk-ease),
+    border-color var(--rk-dur) var(--rk-ease),
+    transform var(--rk-dur) var(--rk-ease);
+
+  &--solid {
+    background: var(--rk-velvet);
+    color: var(--rk-ivory);
+
+    &:hover {
+      background: var(--rk-rose-deep);
+      color: #fff;
+    }
+  }
+
+  &--ghost {
+    border-color: var(--rk-line-strong);
+    color: var(--rk-velvet);
+    background: transparent;
+
+    &:hover {
+      border-color: var(--rk-velvet);
+      background: var(--rk-velvet);
+      color: var(--rk-ivory);
+    }
+  }
+
+  /* On velvet panels. */
+  &--light {
+    background: var(--rk-ivory);
+    color: var(--rk-velvet);
+
+    &:hover {
+      background: var(--rk-champagne);
+      color: var(--rk-velvet);
+    }
+  }
+
+  &:active {
+    transform: scale(0.98);
+  }
+}
+
+.rk-link-arrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding-block: 0.25rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--rk-velvet);
+  border-block-end: 1px solid var(--rk-line-gold);
+  transition:
+    color 0.3s var(--rk-ease),
+    border-color 0.3s var(--rk-ease),
+    gap 0.3s var(--rk-ease);
+
+  i {
+    font-size: 0.75rem;
+  }
+
+  &:hover {
+    color: var(--rk-rose-deep);
+    border-color: var(--rk-rose);
+    gap: 0.75rem;
+  }
+}
+
+[dir='ltr'] .rk-link-arrow i {
+  transform: scaleX(-1);
+}
+
+/* ---------- Existing block headings (engine + theme blocks) ---------- */
+.s-block__title h2,
+.s-products-carousel__title,
+.s-block__title .right-side h2 {
+  font-family: var(--rk-font-display);
+  font-weight: 500;
+  color: var(--rk-velvet);
+  letter-spacing: -0.005em;
+}
+
+.s-block__display-all {
+  color: var(--rk-velvet);
+  font-weight: 500;
+
+  &:hover {
+    color: var(--rk-rose-deep);
+  }
+}
+
+/* ---------- Header ---------- */
+.site-header__bar {
+  background: rgb(255 255 255 / 0%);
+
+  &.is-scrolled {
+    background: rgb(247 243 240 / 88%);
+    border-color: var(--rk-line-gold);
+    box-shadow: 0 10px 30px -24px rgb(23 21 25 / 35%);
+    -webkit-backdrop-filter: saturate(140%) blur(14px);
+    backdrop-filter: saturate(140%) blur(14px);
+  }
+}
+
+/* Hairline under the un-pinned bar: a quiet champagne rule instead of nothing. */
+.site-header__bar-outer {
+  border-block-end: 1px solid var(--rk-line);
+}
+
+.header-action {
+  color: var(--rk-velvet);
+
+  &:hover {
+    background: var(--rk-rose-soft);
+    color: var(--rk-velvet);
+  }
+}
+
+/* The burger and the text wordmark are inked for a light bar; a dark bar
+   re-inks both through these two variables. */
+.site-header__burger span {
+  background-color: var(--rk-header-ink, var(--rk-velvet));
+}
+
+/* Same condition as the dark lite bar in header.scss (`topnav_is_dark`). */
+body.topnav-is-dark .site-header--lite .site-header__bar {
+  --rk-header-ink: var(--rk-ivory);
+  --rk-header-accent: var(--rk-champagne);
+}
+
+/* Text wordmark, shown when the store has no logo uploaded (Header.tsx). */
+.rk-wordmark {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1;
+  color: var(--rk-header-ink, var(--rk-velvet));
+  white-space: nowrap;
+
+  &__name {
+    font-family: var(--rk-font-display);
+    font-size: clamp(1.125rem, 3.6vw, 1.5rem);
+    font-weight: 600;
+    letter-spacing: 0.01em;
+  }
+
+  &__latin {
+    margin-block-start: 0.3rem;
+    font-family: var(--rk-font-latin-display);
+    font-size: 0.625rem;
+    font-weight: 600;
+    letter-spacing: 0.32em;
+    color: var(--rk-header-accent, var(--rk-rose-deep));
+    text-transform: uppercase;
+  }
+}
+
+/* ---------- Product card ---------- */
+.s-product-card-entry {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  border-radius: var(--rk-radius);
+  transition: transform var(--rk-dur) var(--rk-ease);
+}
+
+.s-product-card-vertical .s-product-card-image,
+.s-product-card-image {
+  background: var(--rk-ivory);
+  border-radius: var(--rk-radius);
+  overflow: hidden;
+
+  img {
+    transition: transform 0.9s var(--rk-ease);
+  }
+}
+
+@media (hover: hover) {
+  .s-product-card-entry:hover .s-product-card-image img {
+    transform: scale(1.045);
+  }
+}
+
+.s-product-card-vertical .s-product-card-content {
+  padding-inline: 0.25rem;
+  padding-block-start: 0.875rem;
+}
+
+.s-product-card {
+  .s-product-card-content-subtitle {
+    color: var(--rk-subtle);
+    font-size: 0.75rem;
+    letter-spacing: 0.02em;
+  }
+
+  .s-product-card-content-title {
+    font-weight: 500;
+    line-height: 1.55;
+
+    a {
+      color: var(--rk-velvet);
+      transition: color 0.3s var(--rk-ease);
+
+      &:hover {
+        color: var(--rk-rose-deep);
+      }
+    }
+  }
+
+  .s-product-card-content-footer {
+    .s-button-btn {
+      height: 2.5rem;
+      background: var(--rk-velvet);
+      border-color: var(--rk-velvet);
+      color: var(--rk-ivory);
+      font-weight: 500;
+      letter-spacing: 0.02em;
+      transition:
+        background-color 0.35s var(--rk-ease),
+        border-color 0.35s var(--rk-ease);
+
+      &:hover {
+        background: var(--rk-rose-deep);
+        border-color: var(--rk-rose-deep);
+        color: #fff;
+      }
+    }
+
+    .s-product-card-wishlist-btn {
+      @apply w-10 h-10;
+
+      button,
+      .s-button-btn,
+      .s-button-element {
+        width: 2.5rem;
+        height: 2.5rem;
+        background: #fff;
+        border-color: var(--rk-line-gold);
+        color: var(--rk-velvet);
+
+        &:hover {
+          background: var(--rk-rose-soft);
+          border-color: var(--rk-rose);
+        }
+      }
+    }
+
+    > .s-product-card-wishlist-btn,
+    > .s-button-wrap {
+      inline-size: 2.5rem;
+    }
+  }
+}
+
+.s-product-card-price,
+.s-product-card-content-sub h4 {
+  color: var(--rk-velvet);
+  font-weight: 600;
+}
+
+.s-product-card-sale-price {
+  h4 {
+    color: var(--rk-rose-deep);
+  }
+
+  span {
+    color: var(--rk-subtle);
+  }
+}
+
+/* Promotion badge: a soft ivory pill instead of the loud red. */
+.s-product-card-promotion-title {
+  background: rgb(247 243 240 / 92%);
+  color: var(--rk-velvet);
+  border: 1px solid var(--rk-line-gold);
+  box-shadow: none;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+
+.s-product-card-out-badge {
+  background: var(--rk-velvet);
+  color: var(--rk-ivory);
+}
+
+/* ---------- Brands ---------- */
+.brand-item {
+  background: #fff;
+  border-color: var(--rk-line);
+  border-radius: var(--rk-radius);
+  transition:
+    border-color var(--rk-dur) var(--rk-ease),
+    box-shadow var(--rk-dur) var(--rk-ease),
+    transform var(--rk-dur) var(--rk-ease);
+
+  img {
+    filter: grayscale(1);
+    opacity: 0.72;
+    transition:
+      filter var(--rk-dur) var(--rk-ease),
+      opacity var(--rk-dur) var(--rk-ease);
+  }
+
+  &:hover {
+    opacity: 1;
+    border-color: var(--rk-line-gold);
+    box-shadow: var(--rk-shadow-soft);
+    transform: translateY(-2px);
+
+    img {
+      filter: none;
+      opacity: 1;
+    }
+  }
+}
+
+/* ---------- Footer ---------- */
+.store-footer:not(.store-footer--sheet) {
+  background: var(--rk-ivory);
+  color: var(--rk-velvet);
+  border-block-start: 1px solid var(--rk-line-gold);
+
+  .store-footer__inner {
+    border-color: var(--rk-line);
+  }
+
+  h3 {
+    font-family: var(--rk-font-display);
+    font-weight: 500;
+    color: var(--rk-velvet);
+  }
+
+  .store-footer__desc {
+    color: var(--rk-muted);
+    opacity: 1;
+  }
+
+  .s-menu-footer-item {
+    color: var(--rk-muted);
+    transition: color 0.3s var(--rk-ease);
+
+    &:hover {
+      color: var(--rk-rose-deep);
+    }
+  }
+
+  .social-link {
+    border-color: var(--rk-line-gold);
+    color: var(--rk-velvet);
+
+    &:hover {
+      background: var(--rk-velvet);
+      color: var(--rk-ivory);
+      opacity: 1;
+    }
+  }
+
+  .copyright-text {
+    color: var(--rk-muted);
+  }
+
+  /* Phones hide the footer's widgets (`04-components/footer.scss`), leaving
+     only this 1px top border, which the footer background fills: a stray
+     line above the bottom bar. Same breakpoint as that rule. */
+  @media (max-width: 767px) {
+    border-block-start-width: 0;
+  }
+}
+
+/* The dark footer option becomes velvet with champagne accents. */
+body.footer-is-dark .store-footer:not(.store-footer--sheet) {
+  background: var(--rk-velvet);
+  color: var(--rk-ivory);
+  border-color: transparent;
+
+  h3 {
+    color: var(--rk-ivory);
+  }
+
+  /* Footer.tsx paints the body band #1D1F1F itself; velvet instead. */
+  .store-footer__inner {
+    background: #1d1a20;
+    border-color: rgb(247 243 240 / 10%);
+  }
+
+  .store-footer__desc,
+  .s-menu-footer-item,
+  .copyright-text {
+    color: rgb(247 243 240 / 70%);
+  }
+
+  .s-menu-footer-item:hover {
+    color: var(--rk-champagne);
+  }
+
+  .social-link {
+    border-color: rgb(199 173 145 / 35%);
+    color: var(--rk-ivory);
+
+    &:hover {
+      background: var(--rk-champagne);
+      color: var(--rk-velvet);
+    }
+  }
+}
+
+/* ---------- Mobile bottom bar ---------- */
+.mobile-bottom-bar__inner {
+  border: 1px solid var(--rk-line-gold);
+  box-shadow: 0 16px 40px -18px rgb(23 21 25 / 40%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rk-btn,
+  .rk-link-arrow,
+  .s-product-card-entry,
+  .s-product-card-image img,
+  .brand-item,
+  .brand-item img {
+    transition: none;
+  }
+}
+
+/* `pnpm dev` only: the engine's floating theme-editor launcher is not part of the
+   store. On phones it would sit on the bottom bar, so it shows on wide screens only. */
+@media (max-width: 767px) {
+  a[aria-label='Open the theme editor'] {
+    display: none !important;
+  }
+}

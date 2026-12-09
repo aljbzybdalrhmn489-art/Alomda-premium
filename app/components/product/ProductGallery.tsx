@@ -335,7 +335,24 @@ function ImageSlide({
         shadow-intensity="1"
         alt={image.alt}
         onClick={() => onNativeOpen(image)}
-      ></model-viewer>
+      >
+        {/* Nothing in the engine or the theme loads the model-viewer library, so the
+            element is often undefined and its `poster` attribute paints nothing: a blank
+            first slide. An undefined element renders its children, and a defined one
+            takes this as its custom poster (`slot="poster"`), so the product photo shows
+            either way. */}
+        {image.url && (
+          <img
+            slot="poster"
+            src={image.url}
+            alt={image.alt || product.name}
+            className="h-full w-full"
+            style={{ objectFit }}
+            loading={index === 0 ? 'eager' : 'lazy'}
+            decoding="async"
+          />
+        )}
+      </model-viewer>
     );
   }
 

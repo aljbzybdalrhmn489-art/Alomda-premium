@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useRouterState } from '@tanstack/react-router';
 import { useTranslation } from '@salla.sa/twilight-theme-engine/i18n';
 import { ArrowRightIcon } from '../icons';
+import { useIsCartRoute, useIsRuknBandRoute, useRuknChrome } from '../../hooks/useRuknChrome';
 import { HOME_ROUTE_ID, PRODUCT_ROUTE_ID } from '../../lib/routeIds';
 
 type MaybePage = { page?: { title?: string } };
@@ -59,12 +60,17 @@ export function MobilePageTitleBar() {
     isHomePage,
   } = useRouterState({ select: pageTitleState });
   const [docTitle, setDocTitle] = useState('');
+  // Rukn: the categories pages name themselves in their own purple band.
+  // So does the cart, with its own header (`CartHeader`).
+  const onBandRoute = useIsRuknBandRoute();
+  const onCart = useIsCartRoute();
+  const ruknBand = useRuknChrome().header && (onBandRoute || onCart);
 
   useEffect(() => {
     setDocTitle(routeTitle ? '' : cleanDocumentTitle());
   }, [routeTitle]);
 
-  if (isProductPage || isHomePage) return null;
+  if (isProductPage || isHomePage || ruknBand) return null;
 
   const title = routeTitle || docTitle;
   if (!title) return null;

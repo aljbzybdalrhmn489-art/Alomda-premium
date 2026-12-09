@@ -5,12 +5,17 @@ import themeTranslations from 'virtual:twilight/theme-translations';
 import { useTwilight } from '@salla.sa/twilight-theme-engine/providers';
 import { useTranslation } from '@salla.sa/twilight-theme-engine/i18n';
 import { useUser } from '@salla.sa/twilight-theme-engine/hooks/useUser';
+import { deliveryPickerEnabled } from '../../lib/delivery';
+import { loginArtCss } from '../../lib/loginArt';
+import { useDocumentClass } from '@salla.sa/twilight-theme-engine/hooks/useDocumentClass';
 import { Footer } from './Footer';
 import { Header } from './Header';
 import { ImportantLinksSheet } from './ImportantLinksSheet';
 import { MobileAccountSheet } from './MobileAccountSheet';
+import { WhatsAppFloat } from '../common/WhatsAppFloat';
 import { MobileBottomBar } from './MobileBottomBar';
 import { MobilePageTitleBar } from './MobilePageTitleBar';
+import { useRuknChrome } from '../../hooks/useRuknChrome';
 import { fillComponentTranslations, type ComponentLang } from '../../lib/componentTranslations';
 
 /**
@@ -35,6 +40,13 @@ const SallaScopes = lazy(() =>
 const SallaOfferModal = lazy(() =>
   import('@salla.sa/twilight-components-react/offer-modal').then((m) => ({
     default: m.SallaOfferModal,
+  }))
+);
+// Salla's delivery location picker (addresses, map, pickup branch); opened by
+// the home delivery bar and by Salla's own triggers (first visit, cart click).
+const SallaBulletDelivery = lazy(() =>
+  import('@salla.sa/twilight-components-react/bullet-delivery').then((m) => ({
+    default: m.SallaBulletDelivery,
   }))
 );
 const SallaLocalizationModal = lazy(() =>
@@ -79,9 +91,26 @@ function squarePhotosCover(raw: unknown): boolean {
  * also carrying every modal's own gating condition.
  */
 function GlobalModals() {
-  const { store, currency } = useTwilight();
+  const { store, currency, theme } = useTwilight();
+  const rukn = useRuknChrome().header;
+  // The merchant's artwork above Salla's login form (Rukn look only; `06-brand/rukn-account.scss`).
+  const loginArt = rukn ? loginArtCss((theme?.settings as { login_art_image?: unknown } | undefined)?.login_art_image) : null;
   const { locale } = useTranslation();
   const { isLoggedIn } = useUser();
+  // Esc closes Salla's login window (it handles Esc only while loading). Its own
+  // close button does it, so Salla's close path and events run as on a tap.
+  // A key pressed inside its iframe stays in Salla's page.
+  useEffect(() => {
+    if (isLoggedIn) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      document
+        .querySelector<HTMLElement>('salla-modal.s-login-modal[visible] .s-modal-close')
+        ?.click();
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [isLoggedIn]);
   const showLocalization =
     !!store?.settings?.is_multilingual || !!store?.settings?.currencies_enabled;
 
@@ -104,6 +133,7 @@ function GlobalModals() {
         </Suspense>
       )}
 
+      {!isLoggedIn && loginArt && <style>{loginArt}</style>}
       {!isLoggedIn && (
         <Suspense>
           <SallaLoginModal
@@ -111,6 +141,12 @@ function GlobalModals() {
             isMobileAllowed={store?.settings?.auth?.mobile_allowed}
             suppressHydrationWarning
           />
+        </Suspense>
+      )}
+
+      {deliveryPickerEnabled(store as Parameters<typeof deliveryPickerEnabled>[0]) && (
+        <Suspense>
+          <SallaBulletDelivery suppressHydrationWarning />
         </Suspense>
       )}
 
@@ -159,6 +195,19 @@ export function ThemeLayout({ children }: ThemeLayoutProps) {
     return lang.subscribe(() => fillComponentTranslations(lang, themeTranslations));
   }, []);
 
+  // Bottom bar look and Offers tab (`twilight.json` settings).
+  const barSettings = theme?.settings as
+    | { mobile_bar_offers_tab?: unknown }
+    | undefined;
+  // `header_style: rukn`: royal purple becomes the page's primary colour
+  // (`06-brand/rukn-chrome.scss`, `.theme-rukn`), so buttons and accents on
+  // every page match the header. Classic stores keep their own colour.
+  const rukn = useRuknChrome();
+  const ruknTheme = rukn.header ? ' theme-rukn' : '';
+  // Salla's own pop-ups (the "added to cart" toast, modals) open on <body>,
+  // outside this layout: give <body> the same colour so none falls back to the
+  // store's dashboard colour.
+  useDocumentClass({ body: { class: ruknTheme ? 'theme-rukn' : undefined } });
   const imgRatio = productImageRatio(theme?.settings?.product_card_img_ratio);
   const squarePhotos = squarePhotosCover(theme?.settings?.squar_photo_bg_image_size)
     ? ' square-photos--cover'
@@ -167,7 +216,7 @@ export function ThemeLayout({ children }: ThemeLayoutProps) {
   return (
     <>
       <div
-        className={`app-inner flex flex-col min-h-full product-card-img--${imgRatio}${squarePhotos}`}
+        className={`app-inner flex flex-col min-h-full product-card-img--${imgRatio}${squarePhotos}${ruknTheme}`}
         suppressHydrationWarning
       >
         <Header navOpen={navOpen} onNavOpenChange={setNavOpen} />
@@ -188,7 +237,10 @@ export function ThemeLayout({ children }: ThemeLayoutProps) {
           onAccountOpenChange={setAccountOpen}
           secondSheetOpen={importantLinksOpen}
           onCloseSecondSheet={() => setImportantLinksOpen(false)}
+          variant={rukn.bar ? 'rukn' : 'classic'}
+          offersTab={barSettings?.mobile_bar_offers_tab === true}
         />
+        <WhatsAppFloat />
       </div>
 
       <MobileAccountSheet

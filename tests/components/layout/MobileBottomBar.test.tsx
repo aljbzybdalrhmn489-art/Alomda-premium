@@ -39,6 +39,11 @@ vi.mock('@tanstack/react-router', () => ({
     select({ location: { pathname: route.pathname } }),
 }));
 
+const user = { isLoggedIn: false };
+vi.mock('@salla.sa/twilight-theme-engine/hooks/useUser', () => ({
+  useUser: () => ({ isLoggedIn: user.isLoggedIn, data: null }),
+}));
+
 const nav = { hasContent: true };
 vi.mock('../../../app/hooks/useNavHasContent', () => ({
   useNavHasContent: () => nav.hasContent,
@@ -73,6 +78,7 @@ beforeEach(() => {
   route.pathname = '/';
   route.locale = 'en';
   nav.hasContent = true;
+  user.isLoggedIn = false;
   delete (window as unknown as { salla?: unknown }).salla;
 });
 
@@ -94,6 +100,79 @@ describe('MobileBottomBar', () => {
     expect(screen.getByText('Menu')).toBeTruthy();
     expect(screen.getByText('Cart')).toBeTruthy();
     expect(screen.getByText('My Account')).toBeTruthy();
+  });
+
+  it('rukn variant: purple bar class, Offers tab in place of Search, lit on /offers', () => {
+    route.pathname = '/ar/offers';
+    const { container } = render(
+      <MobileBottomBar navOpen={false} onOpenNav={noop} variant="rukn" offersTab />
+    );
+    expect(container.querySelector('.mobile-bottom-bar--rukn')).not.toBeNull();
+    expect(screen.queryByText('Search')).toBeNull();
+    const offers = screen.getByTestId('mobile-bottom-bar-offers');
+    expect(offers.getAttribute('href')).toBe('/offers');
+    expect(offers.className).toContain('is-active');
+    // Cart stays: the header collapses on phones outside the home page.
+    expect(screen.getByTestId('mobile-bottom-bar-cart')).toBeTruthy();
+  });
+
+  it('rukn variant: Categories opens the categories page and lights on it and on a category', () => {
+    const onOpenNav = vi.fn();
+    route.pathname = '/ar/categories';
+    const { unmount } = render(<MobileBottomBar navOpen={false} onOpenNav={onOpenNav} variant="rukn" />);
+    const tab = screen.getByTestId('mobile-bottom-bar-categories');
+    expect(tab.getAttribute('href')).toBe('/categories');
+    expect(tab.className).toContain('is-active');
+    tab.click();
+    expect(onOpenNav).not.toHaveBeenCalled();
+    unmount();
+
+    route.pathname = '/ar/skin-care/c708738657';
+    render(<MobileBottomBar navOpen={false} onOpenNav={noop} variant="rukn" />);
+    expect(screen.getByTestId('mobile-bottom-bar-categories').className).toContain('is-active');
+  });
+
+  it('rukn variant, signed in: Account opens the My account page and lights on account pages', () => {
+    user.isLoggedIn = true;
+    const onAccountOpenChange = vi.fn();
+    route.pathname = '/ar/account/home';
+    const { unmount } = render(
+      <MobileBottomBar navOpen={false} onOpenNav={noop} variant="rukn" onAccountOpenChange={onAccountOpenChange} />
+    );
+    const tab = screen.getByTestId('mobile-bottom-bar-account');
+    expect(tab.getAttribute('href')).toBe('/account/home');
+    expect(tab.className).toContain('is-active');
+    expect(tab.getAttribute('aria-current')).toBe('page');
+    tab.click();
+    expect(onAccountOpenChange).not.toHaveBeenCalledWith(true);
+    unmount();
+
+    route.pathname = '/ar/account/orders';
+    render(<MobileBottomBar navOpen={false} onOpenNav={noop} variant="rukn" />);
+    expect(screen.getByTestId('mobile-bottom-bar-account').className).toContain('is-active');
+  });
+
+  it("rukn variant, guest: Account opens Salla's login, not the sheet", () => {
+    const dispatch = vi.fn();
+    (window as unknown as { salla: unknown }).salla = { event: { dispatch } };
+    const onAccountOpenChange = vi.fn();
+    route.pathname = '/ar';
+    render(
+      <MobileBottomBar navOpen={false} onOpenNav={noop} variant="rukn" onAccountOpenChange={onAccountOpenChange} />
+    );
+    const tab = screen.getByTestId('mobile-bottom-bar-account');
+    expect(tab.tagName).toBe('BUTTON');
+    fireEvent.click(tab);
+    expect(dispatch).toHaveBeenCalledWith('login::open');
+    expect(onAccountOpenChange).not.toHaveBeenCalledWith(true);
+  });
+
+  it('classic variant keeps the account sheet when signed in', () => {
+    user.isLoggedIn = true;
+    const onAccountOpenChange = vi.fn();
+    render(<MobileBottomBar navOpen={false} onOpenNav={noop} onAccountOpenChange={onAccountOpenChange} />);
+    fireEvent.click(screen.getByTestId('mobile-bottom-bar-account'));
+    expect(onAccountOpenChange).toHaveBeenCalledWith(true);
   });
 
   it('drops the Menu tab when the menu would open empty', () => {

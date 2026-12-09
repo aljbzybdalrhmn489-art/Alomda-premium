@@ -177,3 +177,9 @@
     }
   }
 }
+
+/* The phone filter button's text label: only the rukn look shows it
+   (`06-brand/rukn-pages.scss`); the classic button stays icon-only. */
+.s-catalog-toolbar__filters-label {
+  display: none;
+}

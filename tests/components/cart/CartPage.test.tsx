@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { fireEvent, render, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import type { Page } from '@salla.sa/twilight-theme-engine/types';
-import { CartPage } from '../../../app/components/cart/CartPage';
+import { CartPage, canUndo, cartPieces } from '../../../app/components/cart/CartPage';
 
 const makeCart = () => ({
   id: 5,
@@ -31,6 +31,26 @@ const makeCart = () => ({
 let cartData = makeCart();
 // Set to make `cart/<id>` fail, as an error response does.
 let cartError: Error | null = null;
+// Theme settings (the Rukn look, suggestions) for the page under test.
+let themeSettings: Record<string, unknown> = {};
+// Props the suggestions row was rendered with.
+const offersProps: Array<{ data: Record<string, unknown>; exclude?: number[] }> = [];
+
+vi.mock('../../../app/components/home/rukn/RuknOffers', () => ({
+  RuknOffers: (props: { data: Record<string, unknown>; exclude?: number[] }) => {
+    offersProps.push(props);
+    return <div data-testid="suggestions" />;
+  },
+}));
+vi.mock('../../../app/components/cart/CartSummary', () => ({
+  CartSummary: () => <aside data-testid="summary" />,
+}));
+vi.mock('@salla.sa/twilight-theme-engine/hooks/useTheme', () => ({
+  useTheme: () => ({ settings: themeSettings }),
+}));
+vi.mock('@salla.sa/twilight-theme-engine/hooks/useWishlist', () => ({
+  useWishlist: () => ({ has: () => false, toggle: vi.fn() }),
+}));
 
 vi.mock('@salla.sa/twilight-components-react/conditional-offer', () => ({
   SallaConditionalOffer: () => null,
@@ -43,12 +63,13 @@ vi.mock('@salla.sa/twilight-components-react/cart-item-offers', () => ({
 vi.mock('@salla.sa/twilight-theme-engine/hooks', () => ({
   HookSlot: () => null,
   usePageConfig: () => {},
+  useNumber: () => ({ toArabic: String, useArabicNumerals: false, format: String }),
 }));
 vi.mock('@salla.sa/twilight-theme-engine/hooks/useMoney', () => ({
   useMoney: () => ({ format: (amount: unknown) => String(amount) }),
 }));
 vi.mock('@salla.sa/twilight-theme-engine/i18n', () => ({
-  useTranslation: () => ({ t: (key: string) => key }),
+  useTranslation: () => ({ t: (key: string) => key, locale: 'en' }),
 }));
 vi.mock('@salla.sa/twilight-theme-engine/common', () => ({
   Breadcrumb: () => null,
@@ -61,7 +82,7 @@ vi.mock('@salla.sa/twilight-theme-engine/cart', () => ({
   SeoCartWidget: () => null,
 }));
 vi.mock('@salla.sa/twilight-theme-engine/providers', () => ({
-  useTwilight: () => ({ store: { settings: {} } }),
+  useTwilight: () => ({ store: { settings: {} }, theme: { settings: themeSettings } }),
 }));
 vi.mock('@salla.sa/twilight-theme-engine/skeleton', () => ({
   CartSkeleton: () => <div data-testid="skeleton" />,
@@ -105,6 +126,8 @@ describe('CartPage', () => {
   beforeEach(() => {
     cartData = makeCart();
     cartError = null;
+    themeSettings = {};
+    offersProps.length = 0;
     getCurrentCartId = vi.fn(() => Promise.resolve(5));
     originalSalla = (window as { salla?: unknown }).salla;
     (window as { salla?: unknown }).salla = {
@@ -198,10 +221,12 @@ describe('CartPage', () => {
       cartError = Object.assign(new Error('Request failed with status code 404'), {
         response: { status: 404 },
       });
-      const { getByTestId, queryByText } = renderPage();
+      const { container, queryByText } = renderPage();
 
       await waitFor(() =>
-        expect(getByTestId('cart-empty-message').textContent).toBe('pages.cart.empty_cart')
+        expect(container.querySelector('.rk2-cartempty__title')?.textContent).toBe(
+          'pages.cart.empty_cart'
+        )
       );
       expect(reset).toHaveBeenCalledTimes(1);
       expect(queryByText('common.errors.error_occurred')).toBeNull();
@@ -217,12 +242,93 @@ describe('CartPage', () => {
 
     it('shows the empty cart, not the skeleton, when the SDK knows of no cart', async () => {
       getCurrentCartId.mockImplementation(() => Promise.resolve(null));
-      const { getByTestId, queryByTestId } = renderPage();
+      const { container, queryByTestId } = renderPage();
 
       await waitFor(() =>
-        expect(getByTestId('cart-empty-message').textContent).toBe('pages.cart.empty_cart')
+        expect(container.querySelector('.rk2-cartempty__title')?.textContent).toBe(
+          'pages.cart.empty_cart'
+        )
       );
       expect(queryByTestId('skeleton')).toBeNull();
+    });
+  });
+
+  describe('rukn royal cart', () => {
+    it('shows the Rukn header with the number of pieces when the Rukn look is on', async () => {
+      themeSettings = { header_style: 'rukn' };
+      cartData.items[0].quantity = 3;
+      const { container } = renderPage();
+      await waitFor(() => expect(container.querySelector('.rk2-carthead')).toBeTruthy());
+      expect(container.querySelector('.rk2-carthead__badge')?.textContent).toBe('3');
+      expect(container.querySelector('.rk2-carthead__title')?.textContent).toBe('common.titles.cart');
+    });
+
+    it('keeps the classic page (no Rukn header) when the merchant picks the classic header', async () => {
+      themeSettings = { header_style: 'classic' };
+      const { container } = renderPage();
+      await waitFor(() => expect(container.querySelector('.cart-item')).toBeTruthy());
+      expect(container.querySelector('.rk2-carthead')).toBeNull();
+      expect(container.querySelector('h1')?.textContent).toBe('common.titles.cart');
+    });
+
+    it('renders the summary fork once, after the items', async () => {
+      const { container, getAllByTestId } = renderPage();
+      await waitFor(() => expect(container.querySelector('.cart-item')).toBeTruthy());
+      expect(getAllByTestId('summary')).toHaveLength(1);
+    });
+
+    it('suggests real products without the ones already in the cart', async () => {
+      const { getByTestId } = renderPage();
+      await waitFor(() => expect(getByTestId('suggestions')).toBeTruthy());
+      const last = offersProps[offersProps.length - 1];
+      expect(last.exclude).toEqual([2]);
+      expect(last.data.source).toBe('best_sellers');
+    });
+
+    it('uses the merchant suggestion source and hides suggestions when turned off', async () => {
+      themeSettings = { cart_suggestions_source: [{ value: 'latest' }] };
+      const first = renderPage();
+      await waitFor(() => expect(first.getByTestId('suggestions')).toBeTruthy());
+      expect(offersProps[offersProps.length - 1].data.source).toBe('latest');
+      first.unmount();
+
+      themeSettings = { cart_suggestions_enabled: false };
+      const { container, queryByTestId } = renderPage();
+      await waitFor(() => expect(container.querySelector('.cart-item')).toBeTruthy());
+      expect(queryByTestId('suggestions')).toBeNull();
+    });
+
+    it('offers an undo after a delete that puts the product back through salla.cart.addItem', async () => {
+      const salla = (window as unknown as { salla: { cart: Record<string, unknown> } }).salla;
+      const deleteItem = vi.fn(() => Promise.resolve());
+      const addItem = vi.fn(() => Promise.resolve());
+      salla.cart.deleteItem = deleteItem;
+      salla.cart.addItem = addItem;
+      cartData.items[0].quantity = 2;
+      const { container, getByText } = renderPage();
+      await waitFor(() => expect(container.querySelector('.cart-item__delete')).toBeTruthy());
+
+      fireEvent.click(container.querySelector('.cart-item__delete')!);
+      await waitFor(() => expect(getByText('blocks.rukn.cart_undo')).toBeTruthy());
+      expect(deleteItem).toHaveBeenCalledWith(1);
+
+      fireEvent.click(getByText('blocks.rukn.cart_undo'));
+      await waitFor(() => expect(addItem).toHaveBeenCalledWith({ id: 2, quantity: 2 }));
+      await waitFor(() => expect(container.querySelector('.rk2-undo')).toBeNull());
+    });
+  });
+
+  describe('helpers', () => {
+    it('counts the pieces in the cart', () => {
+      expect(cartPieces(undefined)).toBe(0);
+      expect(cartPieces({ items: [{ quantity: 2 }, { quantity: 3 }] } as never)).toBe(5);
+    });
+
+    it('allows an undo only for plain products without options', () => {
+      expect(canUndo({ product_id: 2 } as never)).toBe(true);
+      expect(canUndo({ product_id: 2, options: [{ id: 1 }] } as never)).toBe(false);
+      expect(canUndo({ product_id: 2, type: 'donating' } as never)).toBe(false);
+      expect(canUndo({ product_id: 0 } as never)).toBe(false);
     });
   });
 });

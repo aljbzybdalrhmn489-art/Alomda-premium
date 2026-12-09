@@ -29,6 +29,7 @@ vi.mock('../../../app/components/layout/MobileAccountSheet', () => ({
   MobileAccountSheet: () => null,
 }));
 vi.mock('../../../app/components/layout/MobileBottomBar', () => ({ MobileBottomBar: () => null }));
+vi.mock('../../../app/components/common/WhatsAppFloat', () => ({ WhatsAppFloat: () => null }));
 vi.mock('../../../app/components/layout/MobilePageTitleBar', () => ({
   MobilePageTitleBar: () => null,
 }));
@@ -177,5 +178,27 @@ describe('ThemeLayout square photos image size', () => {
   it('covers when the merchant asks for it, as a saved dropdown or a plain string', () => {
     expect(hasCover({ squar_photo_bg_image_size: [{ value: 'cover' }] })).toBe(true);
     expect(hasCover({ squar_photo_bg_image_size: 'cover' })).toBe(true);
+  });
+});
+
+describe("ThemeLayout's Rukn colour on <body>", () => {
+  afterEach(() => {
+    theme.settings = {};
+  });
+
+  it("puts the Rukn colour on <body> too, so Salla's pop-ups opened there match", () => {
+    installLang({});
+    theme.settings = { header_style: 'rukn' };
+    const { unmount } = render(<ThemeLayout>page</ThemeLayout>);
+    expect(document.body.classList.contains('theme-rukn')).toBe(true);
+    unmount();
+    expect(document.body.classList.contains('theme-rukn')).toBe(false);
+  });
+
+  it("leaves <body> alone with the classic header (the store's own colour)", () => {
+    installLang({});
+    theme.settings = { header_style: 'classic' };
+    render(<ThemeLayout>page</ThemeLayout>);
+    expect(document.body.classList.contains('theme-rukn')).toBe(false);
   });
 });

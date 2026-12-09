@@ -1,0 +1,671 @@
+/* =========================================================================
+   Rukn — top of the home page (`rukn-search` block, RuknSearch.tsx):
+   delivery location bar, search field with the barcode scanner button, quick
+   links; and the scanner itself (BarcodeScanner.tsx). Home only.
+   ========================================================================= */
+
+.rk2-shopbar {
+  display: grid;
+  /* one column the container's width: the quick links row scrolls inside it
+     instead of widening the column (and pushing the search past the screen) */
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.6rem;
+  font-family: var(--rk2-font);
+}
+
+@media (min-width: 1024px) {
+  .rk2-shopbar {
+    max-width: 760px;
+    margin-inline: auto;
+  }
+}
+
+/* ---------- Delivery location ---------- */
+.rk2-delivery {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  gap: 0.45rem;
+  max-width: 100%;
+  min-height: 44px;
+  padding: 0.25rem 0.25rem 0.25rem 0.75rem;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--rk2-ink);
+  font-family: inherit;
+  text-align: start;
+
+  &:focus-visible {
+    outline: 2px solid var(--rk2-gold-deep);
+    outline-offset: 2px;
+  }
+}
+
+[dir='ltr'] .rk2-delivery {
+  padding: 0.25rem 0.75rem 0.25rem 0.25rem;
+}
+
+.rk2-delivery__icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: rgb(91 54 114 / 9%);
+  color: var(--rk2-royal);
+}
+
+.rk2-delivery__text {
+  display: grid;
+  min-width: 0;
+  line-height: 1.3;
+
+  small {
+    color: var(--rk2-muted);
+    font-size: 0.72rem;
+  }
+
+  strong {
+    overflow: hidden;
+    color: var(--rk2-ink);
+    font-size: 0.95rem;
+    font-weight: 700;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+.rk2-delivery__chevron {
+  flex: none;
+  color: var(--rk2-royal);
+  font-size: 1.1rem;
+}
+
+/* Rukn phones: the entry sits in the purple header instead (Header.tsx
+   `.site-header__delivery`), so the one in the search block is for wider screens. */
+@media (max-width: 767px) {
+  .rk2-delivery--wide {
+    display: none;
+  }
+}
+
+/* ---------- Delivery location in the purple header (phones, home) ----------
+   One row under the logo bar, above the search block. Rendered on the server
+   only when the store has Salla's picker on, and its height is reserved from
+   the first paint (`site-header--delivery`): 96px bar + 48px row + 6px edge. */
+.site-header__delivery {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  .site-header--rukn.site-header--delivery .site-header__bar-outer {
+    min-height: 150px;
+  }
+
+  .site-header--rukn .site-header__delivery {
+    display: flex;
+    align-items: flex-start;
+    height: 48px;
+  }
+
+  /* pinned on scroll, the bar keeps its compact height */
+  .site-header--rukn .site-header__bar.is-scrolled .site-header__delivery {
+    display: none;
+  }
+
+  .site-header__delivery .rk2-delivery {
+    min-height: 40px;
+    max-width: 100%;
+    border: 1px solid rgb(236 213 158 / 35%);
+    background: rgb(255 255 255 / 8%);
+    color: #ffffff;
+  }
+
+  .site-header__delivery .rk2-delivery__icon {
+    width: 30px;
+    height: 30px;
+    background: rgb(236 213 158 / 18%);
+    color: var(--rk2-gold-light);
+  }
+
+  .site-header__delivery .rk2-delivery__text {
+    small {
+      color: rgb(255 255 255 / 72%);
+      font-size: 0.68rem;
+    }
+
+    strong {
+      color: #ffffff;
+      font-size: 0.88rem;
+    }
+  }
+
+  .site-header__delivery .rk2-delivery__chevron {
+    color: var(--rk2-gold-light);
+  }
+
+  .site-header__delivery .rk2-delivery:focus-visible {
+    outline-color: var(--rk2-gold-light);
+  }
+}
+
+/* ---------- Salla's delivery location picker (`<salla-bullet-delivery>`) ----------
+   The window, its fields, tabs, map, saved addresses and texts are Salla's
+   (light DOM, no documented styling API). The theme dresses only the frame:
+   the blurred backdrop, the ivory surface and Cairo, the close button, and on
+   phones a bottom sheet with a handle. Buttons and active states follow
+   `--color-primary`, which the Rukn look sets to royal purple (rukn-chrome.scss). */
+.theme-rukn salla-modal.s-bullet-delivery-modal {
+  font-family: var(--rk2-font);
+
+  .s-modal-overlay {
+    background: rgb(36 18 48 / 38%);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+  }
+
+  .s-modal-body {
+    border-radius: 28px;
+    background: linear-gradient(180deg, #ffffff 0%, var(--rk2-ivory) 100%);
+    color: var(--rk2-ink);
+    font-family: var(--rk2-font);
+  }
+
+  .s-bullet-delivery-title {
+    color: var(--rk2-royal);
+    font-family: var(--rk2-font);
+    font-weight: 800;
+  }
+
+  .s-bullet-delivery-subtitle {
+    color: var(--rk2-muted);
+  }
+
+  .s-modal-close {
+    display: grid;
+    place-items: center;
+    min-width: 44px;
+    min-height: 44px;
+    border-radius: 50%;
+    color: var(--rk2-royal);
+
+    &:hover {
+      background: rgb(91 54 114 / 8%);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--rk2-gold-deep);
+    }
+  }
+}
+
+@media (max-width: 767px) {
+  .theme-rukn salla-modal.s-bullet-delivery-modal .s-modal-body {
+    position: fixed;
+    inset-inline: 0;
+    bottom: 0;
+    width: 100%;
+    max-width: 100%;
+    max-height: calc(100dvh - 48px);
+    margin: 0;
+    padding-block-start: 1.6rem;
+    padding-block-end: max(1rem, env(safe-area-inset-bottom));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border-radius: 28px 28px 0 0;
+    transform: none;
+
+    /* the handle */
+    &::before {
+      position: absolute;
+      inset-block-start: 10px;
+      inset-inline-start: 50%;
+      width: 44px;
+      height: 5px;
+      translate: -50% 0;
+      border-radius: 999px;
+      background: rgb(91 54 114 / 25%);
+      content: '';
+    }
+  }
+
+  [dir='rtl'] .theme-rukn salla-modal.s-bullet-delivery-modal .s-modal-body::before,
+  .theme-rukn[dir='rtl'] salla-modal.s-bullet-delivery-modal .s-modal-body::before {
+    translate: 50% 0;
+  }
+}
+
+/* ---------- Search field + scanner button ---------- */
+.rk2-search-wrap {
+  position: relative;
+
+  &.has-scanner .rk2-search {
+    padding-inline-end: 3.6rem;
+  }
+
+  .rk2-search {
+    max-width: none;
+    margin-inline: 0;
+  }
+}
+
+.rk2-search__scan {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0.35rem;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  margin-block: auto;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--rk2-royal-soft);
+  transition: background-color 0.2s ease;
+
+  &:hover {
+    background: rgb(91 54 114 / 8%);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--rk2-gold-deep);
+    outline-offset: 1px;
+  }
+}
+
+/* ---------- Quick links ---------- */
+.rk2-quicklinks {
+  margin-inline: -10px;
+
+  ul {
+    display: flex;
+    gap: 0.4rem;
+    margin: 0;
+    padding: 0 10px 0.15rem;
+    overflow-x: auto;
+    scrollbar-width: none;
+    list-style: none;
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
+  }
+
+  li {
+    flex: none;
+  }
+}
+
+@media (min-width: 1024px) {
+  .rk2-quicklinks {
+    margin-inline: 0;
+
+    ul {
+      flex-wrap: wrap;
+      justify-content: center;
+      padding-inline: 0;
+      overflow: visible;
+    }
+  }
+}
+
+.rk2-quicklinks__link,
+.rk2-quicklinks__skeleton {
+  display: inline-flex;
+  align-items: center;
+  min-height: 38px;
+  padding: 0.3rem 0.95rem;
+  border-radius: 999px;
+}
+
+.rk2-quicklinks__link {
+  border: 1px solid rgb(59 31 79 / 10%);
+  background: #ffffff;
+  color: var(--rk2-ink);
+  font-size: 0.9rem;
+  font-weight: 600;
+  white-space: nowrap;
+  transition:
+    border-color 0.2s ease,
+    color 0.2s ease;
+
+  &:hover {
+    border-color: rgb(201 162 90 / 60%);
+    color: var(--rk2-royal);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--rk2-gold-deep);
+    outline-offset: 2px;
+  }
+}
+
+.rk2-quicklinks__skeleton {
+  width: 84px;
+  background: linear-gradient(100deg, #ffffff 30%, #f2ecf2 50%, #ffffff 70%) 0 0 / 300% 100%;
+}
+
+/* ---------- Barcode scanner ---------- */
+body.rk2-scan-open {
+  overflow: hidden;
+}
+
+.rk2-scan {
+  position: fixed;
+  z-index: 9999;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  padding: calc(0.75rem + env(safe-area-inset-top, 0px)) 1rem calc(1rem + env(safe-area-inset-bottom, 0px));
+  overflow-y: auto;
+  background: #08060a;
+  color: #ffffff;
+  font-family: var(--rk2-font);
+}
+
+.rk2-scan__top,
+.rk2-scan__bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.rk2-scan__bottom {
+  justify-content: center;
+  margin-block-start: 0.75rem;
+}
+
+.rk2-scan__heading {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.rk2-scan__round {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 0;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 10%);
+  color: #ffffff;
+
+  &.is-on {
+    background: var(--rk2-gold-grad);
+    color: var(--rk2-royal-deep);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--rk2-gold-light);
+    outline-offset: 2px;
+  }
+}
+
+.rk2-scan__stage {
+  position: relative;
+  display: grid;
+  flex: 1 1 auto;
+  place-items: center;
+  min-height: 240px;
+  margin-block: 1rem;
+  overflow: hidden;
+  border-radius: 24px;
+}
+
+.rk2-scan__video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+
+  &.is-live {
+    opacity: 1;
+  }
+
+  &.is-mirrored {
+    transform: scaleX(-1);
+  }
+}
+
+.rk2-scan__frame {
+  position: relative;
+  width: min(78%, 340px);
+  aspect-ratio: 1.6;
+  border: 2px solid rgb(255 255 255 / 85%);
+  border-radius: 18px;
+  box-shadow: 0 0 0 100vmax rgb(0 0 0 / 45%);
+}
+
+.rk2-scan__line {
+  position: absolute;
+  inset-inline: 8%;
+  inset-block-start: 50%;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--rk2-gold-grad);
+  box-shadow: 0 0 12px rgb(236 213 158 / 70%);
+  animation: rk2-scan-line 2.2s ease-in-out infinite alternate;
+}
+
+@keyframes rk2-scan-line {
+  from {
+    transform: translateY(-38px);
+  }
+
+  to {
+    transform: translateY(38px);
+  }
+}
+
+.rk2-scan__repeat {
+  position: absolute;
+  inset-inline: 0.75rem;
+  inset-block-end: 0.75rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.6rem 0.85rem;
+  border-radius: 16px;
+  background: rgb(0 0 0 / 72%);
+  font-size: 0.85rem;
+
+  bdi {
+    font-family: ui-monospace, monospace;
+  }
+
+  button {
+    flex: none;
+    min-height: 36px;
+    padding-inline: 0.9rem;
+    border: 0;
+    border-radius: 999px;
+    background: #ffffff;
+    color: var(--rk2-royal-deep);
+    font-family: inherit;
+    font-weight: 700;
+  }
+}
+
+.rk2-scan__badge {
+  display: grid;
+  place-items: center;
+  width: 220px;
+  height: 220px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #141016 55%, #0e0b10 56%, #0e0b10 70%, #0b090c 71%);
+}
+
+.rk2-scan__badge-ring {
+  display: grid;
+  place-items: center;
+  width: 140px;
+  height: 140px;
+  border: 1px solid rgb(255 255 255 / 22%);
+  border-radius: 50%;
+  background: #000000;
+}
+
+.rk2-scan__panel {
+  display: grid;
+  gap: 0.75rem;
+  justify-items: center;
+  width: 100%;
+  max-width: 480px;
+  margin-inline: auto;
+  text-align: center;
+}
+
+.rk2-scan__hint {
+  margin: 0;
+  color: rgb(255 255 255 / 82%);
+}
+
+.rk2-scan__title {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 800;
+
+  &.is-error {
+    color: #ffffff;
+  }
+}
+
+.rk2-scan__text {
+  margin: 0;
+  color: rgb(255 255 255 / 70%);
+  font-size: 0.95rem;
+  line-height: 1.7;
+}
+
+.rk2-scan__code {
+  display: inline-block;
+  padding: 0.05rem 0.5rem;
+  border-radius: 8px;
+  background: rgb(255 255 255 / 10%);
+  color: #ffffff;
+  font-family: ui-monospace, monospace;
+  letter-spacing: 0.04em;
+}
+
+.rk2-scan__primary,
+.rk2-scan__secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  width: min(100%, 340px);
+  min-height: 52px;
+  padding: 0.6rem 1.5rem;
+  border-radius: 999px;
+  font-family: inherit;
+  font-size: 1.05rem;
+  font-weight: 800;
+}
+
+.rk2-scan__primary {
+  border: 0;
+  background: linear-gradient(135deg, #e9dcf0 0%, #c8a6dc 100%);
+  color: var(--rk2-royal-deep);
+}
+
+.rk2-scan__secondary {
+  border: 1px solid rgb(255 255 255 / 30%);
+  background: transparent;
+  color: #ffffff;
+  font-size: 0.95rem;
+}
+
+.rk2-scan__manual {
+  display: flex;
+  gap: 0.5rem;
+  width: 100%;
+
+  input {
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 48px;
+    padding-inline: 1rem;
+    border: 1px solid rgb(255 255 255 / 22%);
+    border-radius: 14px;
+    background: rgb(255 255 255 / 6%);
+    color: #ffffff;
+    font-family: inherit;
+    font-size: 1rem;
+    text-align: start;
+
+    &::placeholder {
+      color: rgb(255 255 255 / 50%);
+    }
+
+    &:focus {
+      border-color: var(--rk2-gold-light);
+      outline: none;
+    }
+  }
+
+  button {
+    flex: none;
+    min-width: 72px;
+    height: 48px;
+    padding-inline: 1rem;
+    border: 0;
+    border-radius: 14px;
+    background: #ffffff;
+    color: var(--rk2-royal-deep);
+    font-family: inherit;
+    font-weight: 800;
+
+    &:disabled {
+      opacity: 0.45;
+    }
+  }
+}
+
+.rk2-scan__gallery {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  width: 100%;
+  padding: 1rem 1.25rem;
+  border: 0;
+  border-radius: 22px;
+  background: #1b181d;
+  color: #ffffff;
+  font-family: inherit;
+  text-align: start;
+
+  span {
+    display: grid;
+    gap: 0.2rem;
+  }
+
+  strong {
+    font-size: 1rem;
+  }
+
+  small {
+    color: rgb(255 255 255 / 60%);
+    font-size: 0.85rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rk2-scan__line {
+    animation: none;
+  }
+
+  .rk2-quicklinks__link,
+  .rk2-search__scan {
+    transition: none;
+  }
+}

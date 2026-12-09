@@ -1,0 +1,683 @@
+/* =========================================================================
+   Rukn Rawai Al Khaleej — welcome block (`rukn-welcome`)
+   Markup: app/components/home/luxury/RuknWelcome.tsx.
+   Deep aubergine velvet, gold edges, Cairo type. Phones first (one centred
+   column, as on the store's welcome screen); side by side from 1024px.
+   Logical properties only, so RTL and LTR mirror on their own.
+   ========================================================================= */
+
+/* Flush under the header. `.s-block:first-of-type` (home-blocks.scss) adds
+   `mt-5` with a higher specificity than the block class alone, which left a
+   white band above the hero; this matches it and wins by coming later. */
+.s-block.s-block--rukn-welcome,
+.s-block--rukn-welcome:first-of-type {
+  margin-block-start: 0;
+}
+
+.rk-welcome {
+  --rkw-bg: #23122f;
+  --rkw-bg-deep: #150a1e;
+  --rkw-plum: #4a2760;
+  --rkw-silk: #3a1d4c;
+  --rkw-gold: #d8b574;
+  --rkw-gold-light: #f4dfae;
+  --rkw-gold-deep: #a97c3d;
+  --rkw-cream: #f4e6d2;
+  --rkw-text: #eadff0;
+
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding-block: clamp(1.25rem, 4vw, 3rem) clamp(4.5rem, 12vw, 6.5rem);
+  color: var(--rkw-text);
+  font-family: 'Cairo', var(--font-main), system-ui, sans-serif;
+  background:
+    radial-gradient(60% 38% at 50% 42%, rgb(98 52 122 / 55%), transparent 72%),
+    radial-gradient(45% 30% at 85% 30%, rgb(120 72 140 / 28%), transparent 70%),
+    linear-gradient(180deg, var(--rkw-bg) 0%, #2b1639 45%, var(--rkw-bg-deep) 100%);
+
+  /* Soft out-of-focus lights. */
+  &__glow {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background:
+      radial-gradient(1.2rem 1.2rem at 92% 34%, rgb(255 214 150 / 55%), transparent 70%),
+      radial-gradient(2.5rem 2.5rem at 88% 40%, rgb(255 200 130 / 18%), transparent 70%),
+      radial-gradient(1rem 1rem at 6% 52%, rgb(255 214 150 / 40%), transparent 70%),
+      radial-gradient(3rem 3rem at 4% 46%, rgb(255 200 130 / 14%), transparent 70%),
+      radial-gradient(0.6rem 0.6rem at 96% 50%, rgb(255 220 160 / 45%), transparent 70%);
+  }
+
+  /* A thin gold arch on the inline-end side, like a mirror frame. */
+  &__arch {
+    position: absolute;
+    z-index: -1;
+    inset-block-start: 22%;
+    inset-inline-end: -14%;
+    inline-size: 38%;
+    max-inline-size: 22rem;
+    block-size: 46%;
+    border: 2px solid rgb(216 181 116 / 55%);
+    border-block-end: 0;
+    border-radius: 999px 999px 0 0;
+    box-shadow: 0 0 24px rgb(216 181 116 / 18%);
+    pointer-events: none;
+    -webkit-mask-image: linear-gradient(180deg, #000 55%, transparent 100%);
+    mask-image: linear-gradient(180deg, #000 55%, transparent 100%);
+  }
+
+  /* Silk folds with a gold edge: top inline-start corner and the bottom. */
+  &__silk {
+    position: absolute;
+    z-index: -1;
+    pointer-events: none;
+
+    &--top {
+      inset-block-start: 0;
+      inset-inline-start: 0;
+      inline-size: min(62%, 30rem);
+      block-size: clamp(10rem, 34vw, 18rem);
+    }
+
+    &--bottom {
+      inset-block-end: 0;
+      inset-inline: 0;
+      inline-size: 100%;
+      block-size: clamp(4.5rem, 14vw, 8rem);
+    }
+  }
+
+  &__silk-fold {
+    fill: var(--rkw-silk);
+    opacity: 0.85;
+
+    &--deep {
+      fill: var(--rkw-plum);
+      opacity: 0.7;
+    }
+  }
+
+  &__silk-line {
+    fill: none;
+    stroke: var(--rkw-gold);
+    stroke-width: 2;
+    vector-effect: non-scaling-stroke;
+    filter: drop-shadow(0 0 4px rgb(244 223 174 / 55%));
+  }
+
+  /* The SVGs are drawn for the left corner; mirror them in RTL so they sit at the start side. */
+  [dir='rtl'] & &__silk--top {
+    transform: scaleX(-1);
+  }
+
+  [dir='rtl'] & &__silk--bottom {
+    transform: scaleX(-1);
+  }
+
+  &__inner {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      'bar'
+      'brand'
+      'stage'
+      'copy';
+    justify-items: center;
+    text-align: center;
+  }
+
+  /* ---------- Language pill ---------- */
+  &__bar {
+    grid-area: bar;
+    justify-self: start;
+    margin-block-end: 0.25rem;
+  }
+
+  &__lang {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-block-size: 2.75rem;
+    padding-inline: 1rem;
+    border: 1px solid rgb(234 223 240 / 40%);
+    border-radius: 999px;
+    background: rgb(20 10 28 / 35%);
+    color: var(--rkw-text);
+    font: inherit;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition:
+      border-color 0.25s ease,
+      background-color 0.25s ease;
+
+    &:hover,
+    &:focus-visible {
+      border-color: var(--rkw-gold);
+      background: rgb(20 10 28 / 55%);
+    }
+  }
+
+  &__lang-icon {
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
+  }
+
+  &__lang-chevron {
+    inline-size: 1rem;
+    block-size: 1rem;
+  }
+
+  /* ---------- Emblem and name ---------- */
+  &__brand {
+    grid-area: brand;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    max-inline-size: 100%;
+  }
+
+  &__logo {
+    inline-size: clamp(6.5rem, 26vw, 9rem);
+    block-size: auto;
+    filter: drop-shadow(0 4px 14px rgb(216 181 116 / 35%));
+
+    &--image {
+      max-block-size: 6.5rem;
+      object-fit: contain;
+    }
+  }
+
+  &__name {
+    margin: 0.25rem 0 0;
+    font-size: clamp(2.25rem, 10.5vw, 3.5rem);
+    font-weight: 700;
+    line-height: 1.6;
+    color: var(--rkw-cream);
+    background: linear-gradient(180deg, #fff3de 0%, var(--rkw-cream) 55%, #d9c2a0 100%);
+    background-clip: text;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    text-shadow: 0 2px 18px rgb(0 0 0 / 25%);
+    overflow-wrap: anywhere;
+  }
+
+  &__latin {
+    margin: 0;
+    font-size: clamp(0.8125rem, 3.4vw, 1.0625rem);
+    font-weight: 500;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: var(--rkw-cream);
+    opacity: 0.92;
+    overflow-wrap: anywhere;
+  }
+
+  &__tagline {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin: 0.85rem 0 0;
+    font-size: clamp(1.125rem, 5vw, 1.5rem);
+    font-weight: 600;
+    color: var(--rkw-gold);
+  }
+
+  &__tagline-rule {
+    flex: 0 0 auto;
+    inline-size: clamp(2.5rem, 13vw, 4.5rem);
+    block-size: 1px;
+    background: linear-gradient(90deg, transparent, var(--rkw-gold));
+
+    &:last-child {
+      background: linear-gradient(90deg, var(--rkw-gold), transparent);
+    }
+  }
+
+  /* ---------- Product photo stage ----------
+     Phones and tablets: edge to edge, in the photo's own shape (`--rkw-ratio`,
+     set from the loaded photo), feathered top and bottom into the velvet so
+     there is no box around it. Desktop: see the 1024px block below. */
+  &__stage {
+    --rkw-ratio: 1.8182; /* 1200 / 660 until the photo reports its own shape */
+    --rkw-focus: 50% 50%;
+    --rkw-fade-y: linear-gradient(180deg, transparent 0, #000 16%, #000 78%, transparent 100%);
+
+    grid-area: stage;
+    position: relative;
+    justify-self: stretch;
+    /* Break out of the container to the screen edges, whatever its padding. */
+    margin-inline: calc(50% - 50vw);
+    margin-block-start: 0.75rem;
+
+    &--focus-top {
+      --rkw-focus: 50% 0%;
+    }
+
+    &--focus-bottom {
+      --rkw-focus: 50% 100%;
+    }
+
+    &--focus-start {
+      --rkw-focus: 0% 50%;
+    }
+
+    &--focus-end {
+      --rkw-focus: 100% 50%;
+    }
+  }
+
+  [dir='rtl'] & &__stage--focus-start {
+    --rkw-focus: 100% 50%;
+  }
+
+  [dir='rtl'] & &__stage--focus-end {
+    --rkw-focus: 0% 50%;
+  }
+
+  &__slides {
+    position: relative;
+    aspect-ratio: var(--rkw-ratio);
+    /* A balanced first screen: a tall photo is cropped (around the chosen
+       focus) rather than pushing the headline and buttons out of view. */
+    max-block-size: min(60svh, 34rem);
+    inline-size: 100%;
+    -webkit-mask-image: var(--rkw-fade-y);
+    mask-image: var(--rkw-fade-y);
+  }
+
+  &__img {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    max-inline-size: none;
+    object-fit: cover;
+    object-position: var(--rkw-focus);
+    opacity: 0;
+    transition: opacity 0.9s ease;
+
+    &.is-active {
+      opacity: 1;
+    }
+  }
+
+  &__dots {
+    display: flex;
+    justify-content: center;
+    gap: 0.25rem;
+    margin-block-start: 0.25rem;
+  }
+
+  /* 24px hit area around a 12px dot. */
+  &__dot {
+    position: relative;
+    inline-size: 1.5rem;
+    block-size: 1.5rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+
+    &::before {
+      content: '';
+      position: absolute;
+      inset: 50% auto auto 50%;
+      inline-size: 0.75rem;
+      block-size: 0.75rem;
+      border-radius: 50%;
+      background: rgb(234 223 240 / 55%);
+      transform: translate(-50%, -50%);
+      transition:
+        background-color 0.3s ease,
+        transform 0.3s ease;
+    }
+
+    &.is-active::before {
+      background: var(--rkw-gold);
+      transform: translate(-50%, -50%) scale(1.1);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--rkw-gold);
+      outline-offset: 2px;
+      border-radius: 50%;
+    }
+  }
+
+  /* ---------- Headline, categories, actions ---------- */
+  &__copy {
+    grid-area: copy;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    inline-size: 100%;
+    margin-block-start: 1rem;
+  }
+
+  &__title {
+    margin: 0;
+    font-family: inherit;
+    font-size: clamp(1.75rem, 8vw, 2.75rem);
+    font-weight: 700;
+    line-height: 1.35;
+    color: var(--rkw-cream);
+    overflow-wrap: anywhere;
+  }
+
+  &__cats {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    row-gap: 0.25rem;
+    margin: 0.75rem 0 0;
+    padding: 0;
+    list-style: none;
+    font-size: clamp(0.9375rem, 4vw, 1.125rem);
+    font-weight: 500;
+    color: var(--rkw-text);
+  }
+
+  &__cat {
+    display: inline-flex;
+    align-items: center;
+
+    & + &::before {
+      content: '';
+      inline-size: 1px;
+      block-size: 1.1em;
+      margin-inline: clamp(0.6rem, 3vw, 1rem);
+      background: rgb(234 223 240 / 55%);
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+      transition: color 0.25s ease;
+
+      &:hover,
+      &:focus-visible {
+        color: var(--rkw-gold-light);
+      }
+    }
+  }
+
+  &__actions {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+    inline-size: 100%;
+    max-inline-size: 28rem;
+    margin-block-start: clamp(1.5rem, 6vw, 2.25rem);
+  }
+
+  &__btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    inline-size: 100%;
+    min-block-size: 3.5rem;
+    padding: 0.75rem 1.5rem;
+    border-radius: 999px;
+    font: inherit;
+    font-size: clamp(1.125rem, 4.8vw, 1.375rem);
+    font-weight: 700;
+    line-height: 1.2;
+    text-decoration: none;
+    cursor: pointer;
+    transition:
+      transform 0.25s ease,
+      box-shadow 0.25s ease,
+      background-color 0.25s ease,
+      border-color 0.25s ease;
+
+    &:focus-visible {
+      outline: 2px solid var(--rkw-gold-light);
+      outline-offset: 3px;
+    }
+
+    &--gold {
+      border: 1px solid rgb(255 240 205 / 60%);
+      color: #2a1730;
+      background: linear-gradient(
+        180deg,
+        var(--rkw-gold-light) 0%,
+        #e3c388 40%,
+        var(--rkw-gold) 70%,
+        #c49a58 100%
+      );
+      box-shadow:
+        inset 0 1px 0 rgb(255 255 255 / 55%),
+        0 10px 24px -10px rgb(216 181 116 / 55%);
+
+      &:hover {
+        transform: translateY(-1px);
+        box-shadow:
+          inset 0 1px 0 rgb(255 255 255 / 55%),
+          0 14px 30px -10px rgb(216 181 116 / 70%);
+      }
+    }
+
+    &--outline {
+      border: 1.5px solid rgb(244 230 210 / 60%);
+      color: var(--rkw-cream);
+      background: rgb(20 10 28 / 25%);
+
+      &:hover {
+        border-color: var(--rkw-gold);
+        background: rgb(20 10 28 / 45%);
+      }
+    }
+  }
+
+  &__btn-icon {
+    flex: 0 0 auto;
+    inline-size: 1.6rem;
+    block-size: 1.6rem;
+  }
+
+  &__register {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-block-size: 2.75rem;
+    padding-inline: 1rem;
+    border: 0;
+    background: none;
+    color: var(--rkw-text);
+    font: inherit;
+    font-size: clamp(1rem, 4.4vw, 1.1875rem);
+    font-weight: 600;
+    cursor: pointer;
+    transition: color 0.25s ease;
+
+    &:hover,
+    &:focus-visible {
+      color: var(--rkw-gold-light);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--rkw-gold-light);
+      outline-offset: 2px;
+      border-radius: 999px;
+    }
+  }
+
+  /* Points to the inline end: left in Arabic, right in English. */
+  &__register-chevron {
+    inline-size: 1.1rem;
+    block-size: 1.1rem;
+    transform: rotate(-90deg);
+  }
+
+  [dir='rtl'] & &__register-chevron {
+    transform: rotate(90deg);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &__img,
+    &__btn,
+    &__dot::before {
+      transition: none;
+    }
+  }
+
+  /* ---------- Phones: the whole welcome in the first screen ----------
+     Header above and the bottom bar below leave about 740px, so the column is
+     tightened until the sign-up link clears the bar. */
+  @media (max-width: 639px) {
+    padding-block-start: 0.75rem;
+
+    &__bar {
+      position: absolute;
+      z-index: 1;
+      inset-block-start: 0;
+      inset-inline-start: 10px;
+      margin: 0;
+    }
+
+    &__lang {
+      gap: 0.3rem;
+      min-block-size: 2.25rem;
+      padding-inline: 0.65rem;
+      font-size: 0.8125rem;
+    }
+
+    &__logo {
+      inline-size: 5.25rem;
+    }
+
+    &__name {
+      margin: 0;
+      font-size: clamp(1.875rem, 9.2vw, 2.5rem);
+      line-height: 1.55;
+    }
+
+    &__tagline {
+      margin-block-start: 0.15rem;
+      font-size: 1.0625rem;
+    }
+
+    &__stage {
+      margin-block-start: 0.25rem;
+    }
+
+    &__dots {
+      margin-block-start: -0.5rem;
+    }
+
+    &__copy {
+      margin-block-start: 0.25rem;
+    }
+
+    &__title {
+      font-size: clamp(1.5rem, 7.4vw, 2rem);
+    }
+
+    &__cats {
+      margin-block-start: 0.25rem;
+      font-size: 0.875rem;
+    }
+
+    &__actions {
+      gap: 0.625rem;
+      margin-block-start: 0.875rem;
+    }
+
+    &__btn {
+      min-block-size: 3rem;
+      padding-block: 0.5rem;
+    }
+
+    &__register {
+      min-block-size: 2.25rem;
+    }
+  }
+
+  /* ---------- Desktop: text column, the photo melting in beside it ----------
+     The stage leaves the grid and sits against the hero's inline-end edge
+     (left in Arabic), in the photo's own shape, vertically centred. It fades
+     out towards the text and at top and bottom, so photo and copy share one
+     velvet scene instead of the photo reading as a card in a column. */
+  @media (min-width: 1024px) {
+    padding-block: 2.5rem 7rem;
+
+    &__arch {
+      inset-block-start: 10%;
+      inset-inline-end: 6%;
+      inline-size: 24%;
+      block-size: 72%;
+    }
+
+    &__inner {
+      position: static;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      grid-template-areas:
+        'bar bar'
+        'brand .'
+        'copy .';
+      column-gap: clamp(2rem, 4vw, 4rem);
+      min-block-size: clamp(30rem, 40vw, 36rem);
+      align-content: center;
+    }
+
+    &__bar,
+    &__brand,
+    &__copy {
+      position: relative;
+      z-index: 1;
+    }
+
+    &__brand {
+      align-self: end;
+    }
+
+    &__copy {
+      align-self: start;
+      margin-block-start: 1.75rem;
+    }
+
+    &__stage {
+      --rkw-fade-side: linear-gradient(90deg, transparent 0, #000 30%);
+
+      position: absolute;
+      z-index: 0;
+      inset-block-start: calc(50% - 1.75rem); /* centre of the area above the bottom silk */
+      inset-inline-end: 0;
+      inline-size: min(58%, 60rem);
+      margin: 0;
+      transform: translateY(-50%);
+    }
+
+    &__slides {
+      max-block-size: calc(100vh - 6rem);
+      -webkit-mask-image: var(--rkw-fade-side), var(--rkw-fade-y);
+      -webkit-mask-composite: source-in;
+      mask-image: var(--rkw-fade-side), var(--rkw-fade-y);
+      mask-composite: intersect;
+    }
+
+    &__dots {
+      position: absolute;
+      inset-block-end: 0.5rem;
+      inset-inline: 0;
+      margin: 0;
+    }
+
+    &__actions {
+      max-inline-size: 24rem;
+    }
+  }
+
+  /* In Arabic the stage is on the left, so it fades out towards the right. */
+  @media (min-width: 1024px) {
+    [dir='rtl'] & &__stage {
+      --rkw-fade-side: linear-gradient(270deg, transparent 0, #000 30%);
+    }
+  }
+}

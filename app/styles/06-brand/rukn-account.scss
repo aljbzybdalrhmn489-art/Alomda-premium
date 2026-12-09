@@ -1,0 +1,431 @@
+/* =========================================================================
+   Rukn — "My account" home (RuknAccountHome.tsx, `/account/home`) and the
+   frame of Salla's login window (`salla-login-modal`). Cairo, RTL-first,
+   logical properties only.
+   ========================================================================= */
+
+/* ---------- Account home ---------- */
+.rk2-acc {
+  display: grid;
+  gap: 1rem;
+  /* Room under the account frame's title bar (phones) / heading. */
+  padding-block: 1rem 1.5rem;
+  font-family: var(--rk2-font);
+  color: var(--rk2-ink);
+
+  * {
+    font-family: inherit;
+  }
+}
+
+.rk2-acc-welcome {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.25rem 1.25rem;
+  overflow: hidden;
+  border: 1px solid rgb(201 162 90 / 22%);
+  border-radius: 24px;
+  background:
+    radial-gradient(120% 140% at 0% 50%, rgb(236 213 158 / 28%) 0%, transparent 45%),
+    linear-gradient(160deg, #ffffff 0%, var(--rk2-ivory) 55%, #f4ecf4 100%);
+  box-shadow: var(--rk2-card-shadow);
+
+  /* A soft gold lotus on the far (inline-end) side, as in the reference. */
+  &::after {
+    position: absolute;
+    inset-block: 50%;
+    inset-inline-end: -18px;
+    width: 120px;
+    height: 120px;
+    translate: 0 -50%;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none' stroke='%23c9a25a' stroke-width='1.4' stroke-linejoin='round'%3E%3Cpath d='M32 50c-5-6-7-13-7-20 0-6 3-11 7-16 4 5 7 10 7 16 0 7-2 14-7 20Z'/%3E%3Cpath d='M32 50c-8-2-15-8-17-17 4-1 9 0 13 3M32 50c8-2 15-8 17-17-4-1-9 0-13 3'/%3E%3Cpath d='M32 50c-10 1-19-3-24-11 4-2 9-2 14 0M32 50c10 1 19-3 24-11-4-2-9-2-14 0'/%3E%3C/svg%3E") center / contain no-repeat;
+    content: '';
+    opacity: 0.35;
+    pointer-events: none;
+  }
+}
+
+.rk2-acc-avatar {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 84px;
+  height: 84px;
+  overflow: hidden;
+  border: 3px solid transparent;
+  border-radius: 50%;
+  background:
+    linear-gradient(#f3ecf5, #e9def0) padding-box,
+    var(--rk2-gold-grad) border-box;
+  color: var(--rk2-royal-soft);
+
+  svg {
+    width: 44px;
+    height: 44px;
+  }
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}
+
+.rk2-acc-welcome__text {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  min-width: 0;
+  gap: 0.15rem;
+  justify-items: start;
+}
+
+.rk2-acc-welcome__hello {
+  margin: 0;
+  color: var(--rk2-muted);
+  font-size: 0.9rem;
+}
+
+.rk2-acc-welcome__name {
+  margin: 0;
+  overflow: hidden;
+  color: var(--rk2-ink);
+  font-size: 1.3rem;
+  font-weight: 700;
+  line-height: 1.4;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 100%;
+}
+
+.rk2-acc-guest .rk2-acc-welcome__name {
+  font-size: 1.05rem;
+  white-space: normal;
+}
+
+.rk2-acc-welcome__mobile {
+  margin: 0;
+  color: var(--rk2-ink-soft);
+  font-size: 0.95rem;
+  letter-spacing: 0.02em;
+}
+
+.rk2-acc-login {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 44px;
+  margin-block-start: 0.5rem;
+  padding-inline: 1.25rem;
+  border: 0;
+  border-radius: 999px;
+  background: linear-gradient(135deg, var(--rk2-royal-soft), var(--rk2-royal));
+  color: #ffffff;
+  font-weight: 700;
+
+  svg {
+    width: 20px;
+    height: 20px;
+  }
+}
+
+/* ---------- Orders / balance / wishlist ---------- */
+.rk2-acc-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.6rem;
+
+  &.is-two {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.rk2-acc-stat {
+  display: grid;
+  gap: 0.4rem;
+  justify-items: center;
+  padding: 1rem 0.4rem 0.85rem;
+  border: 1px solid var(--rk2-line);
+  border-radius: 20px;
+  background: linear-gradient(180deg, #ffffff 0%, var(--rk2-ivory) 100%);
+  box-shadow: 0 6px 18px -14px rgb(59 31 79 / 30%);
+  color: var(--rk2-ink);
+  text-align: center;
+  transition: border-color 0.2s ease;
+
+  &:hover {
+    border-color: rgb(201 162 90 / 50%);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--rk2-gold-deep);
+    outline-offset: 2px;
+  }
+}
+
+.rk2-acc-stat__icon {
+  color: var(--rk2-royal-soft);
+
+  svg {
+    width: 34px;
+    height: 34px;
+  }
+}
+
+.rk2-acc-stat__label {
+  font-size: 1rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.rk2-acc-stat__value {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 52px;
+  min-height: 26px;
+  padding: 0.1rem 0.7rem;
+  border-radius: 999px;
+  background: rgb(91 54 114 / 7%);
+  color: var(--rk2-royal);
+  font-size: 0.9rem;
+  font-weight: 700;
+  white-space: nowrap;
+
+  &:empty {
+    visibility: hidden;
+  }
+}
+
+/* ---------- Account links ---------- */
+.rk2-acc-menu {
+  overflow: hidden;
+  border: 1px solid var(--rk2-line);
+  border-radius: 22px;
+  background: #ffffff;
+  box-shadow: 0 8px 24px -18px rgb(59 31 79 / 30%);
+
+  ul {
+    margin: 0;
+    padding: 0.25rem 1rem;
+    list-style: none;
+  }
+
+  li + li {
+    border-block-start: 1px solid var(--rk2-line);
+  }
+}
+
+.rk2-acc-row {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  width: 100%;
+  min-height: 58px;
+  padding: 0.5rem 0.15rem;
+  border: 0;
+  background: transparent;
+  color: var(--rk2-ink);
+  font-size: 1rem;
+  font-weight: 600;
+  text-align: start;
+
+  &:focus-visible {
+    outline: 2px solid var(--rk2-gold-deep);
+    outline-offset: -2px;
+    border-radius: 12px;
+  }
+
+  &.is-danger {
+    color: #b3261e;
+
+    .rk2-acc-row__icon {
+      color: #b3261e;
+    }
+  }
+}
+
+.rk2-acc-row__icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  color: var(--rk2-royal-soft);
+
+  svg {
+    width: 26px;
+    height: 26px;
+  }
+}
+
+.rk2-acc-row__label {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.rk2-acc-row__value {
+  color: var(--rk2-muted);
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+
+.rk2-acc-row__chevron {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  color: var(--rk2-muted);
+}
+
+/* The chevron is drawn pointing left (onward in RTL); mirror it in LTR. */
+[dir='ltr'] .rk2-acc-row__chevron {
+  transform: scaleX(-1);
+}
+
+.rk2-acc-sheet {
+  font-family: var(--rk2-font);
+}
+
+@media (min-width: 768px) {
+  .rk2-acc-welcome {
+    padding: 1.5rem 1.75rem;
+  }
+
+  .rk2-acc-stat {
+    padding-block: 1.25rem 1rem;
+  }
+}
+
+@media (max-width: 359px) {
+  .rk2-acc-stat__label {
+    font-size: 0.9rem;
+  }
+
+  .rk2-acc-avatar {
+    width: 70px;
+    height: 70px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rk2-acc-stat {
+    transition: none;
+  }
+}
+
+/* ---------- Salla's login window (`salla-login-modal`) ----------
+   Its content is Salla's hosted login page in an iframe (accounts.salla.com):
+   the theme can't style what is inside it (phone field, buttons, social
+   logins, colours, font). What is ours is the frame: a bottom sheet on phones
+   with a handle, the store's artwork above the form (theme setting
+   `login_art_image`, or the built-in lotus-and-bag drawing), the close
+   button, and a blurred backdrop. Its button colour is the store colour set
+   in the Salla dashboard. */
+.theme-rukn salla-modal.s-login-modal {
+  --rk2-login-art-default: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 150'%3E%3Cdefs%3E%3ClinearGradient id='b' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%236e3f8c'/%3E%3Cstop offset='1' stop-color='%233b1f4f'/%3E%3C/linearGradient%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23f3dea4'/%3E%3Cstop offset='1' stop-color='%23b2853b'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cellipse cx='120' cy='80' rx='78' ry='66' fill='%23efe4f3'/%3E%3Cpath d='M98 52h62l10 84H88z' fill='url(%23b)'/%3E%3Cpath d='M112 52c0-16 8-26 17-26s17 10 17 26' fill='none' stroke='%232e1a3c' stroke-width='3'/%3E%3Cpath d='M129 104c-4-5-6-10-6-16 0-5 2-9 6-13 4 4 6 8 6 13 0 6-2 11-6 16Z M129 104c-7-1-12-6-14-13 3-1 7 0 10 2 M129 104c7-1 12-6 14-13-3-1-7 0-10 2' fill='none' stroke='url(%23g)' stroke-width='2' stroke-linejoin='round'/%3E%3Cpath d='M70 82h40l6 54H64z' fill='%23fbf8f5' stroke='%23e6dbe7'/%3E%3Cpath d='M80 82c0-10 5-16 10-16s10 6 10 16' fill='none' stroke='%23c9a25a' stroke-width='2'/%3E%3Cpath d='M90 116c-3-3-4-6-4-10 0-3 1-6 4-8 3 2 4 5 4 8 0 4-1 7-4 10Z' fill='none' stroke='url(%23g)' stroke-width='1.6'/%3E%3Crect x='150' y='118' width='26' height='18' rx='4' fill='url(%23g)'/%3E%3Crect x='152' y='112' width='22' height='8' rx='3' fill='%23fbf8f5' stroke='%23c9a25a'/%3E%3C/svg%3E");
+
+  .s-modal-overlay {
+    background: rgb(36 18 48 / 38%);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+  }
+
+  .s-modal-body {
+    border-radius: 28px;
+    background: linear-gradient(180deg, #ffffff 0%, var(--rk2-ivory) 100%);
+    font-family: var(--rk2-font);
+  }
+
+  .s-modal-header {
+    position: relative;
+    display: block;
+    min-height: 150px;
+    margin-block-end: -0.5rem;
+    background: var(--rk2-login-art, var(--rk2-login-art-default)) center bottom / auto 140px no-repeat;
+  }
+
+  .s-modal-close {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-end: 0;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--rk2-royal);
+
+    &:hover {
+      background: rgb(91 54 114 / 8%);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--rk2-gold-deep);
+    }
+
+    svg {
+      width: 22px;
+      height: 22px;
+      fill: currentColor;
+    }
+  }
+
+  iframe {
+    display: block;
+    border-radius: 0 0 20px 20px;
+  }
+}
+
+/* Phones: a bottom sheet with a handle. */
+@media (max-width: 767px) {
+  .theme-rukn salla-modal.s-login-modal {
+    .s-modal-body {
+      position: fixed;
+      inset-inline: 0;
+      bottom: 0;
+      width: 100%;
+      max-width: 100%;
+      max-height: calc(100dvh - 48px);
+      margin: 0;
+      padding-block-start: 1.6rem;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      border-radius: 28px 28px 0 0;
+      transform: none;
+
+      /* the handle */
+      &::before {
+        position: absolute;
+        inset-block-start: 10px;
+        inset-inline-start: 50%;
+        width: 44px;
+        height: 5px;
+        translate: -50% 0;
+        border-radius: 999px;
+        background: rgb(91 54 114 / 25%);
+        content: '';
+      }
+    }
+
+    [dir='rtl'] & .s-modal-body::before {
+      translate: 50% 0;
+    }
+
+    .s-modal-header {
+      min-height: 132px;
+      background-size: auto 124px;
+    }
+
+    iframe {
+      border-radius: 0;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .theme-rukn salla-modal.s-login-modal .s-modal-body {
+    transition: none;
+  }
+}

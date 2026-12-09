@@ -43,7 +43,7 @@ interface HeaderNavProps {
 }
 
 /** Keep in sync with the panel transition in `header.scss`. */
-const TRANSITION_MS = 320;
+export const TRANSITION_MS = 320;
 
 /** Nothing to subscribe to: `document.body` only ever differs between server and client. */
 const subscribeNothing = () => () => {};
@@ -321,7 +321,7 @@ function LocButton({
  * only when the store has that feature (more than one language / currency, or a
  * scope).
  */
-function NavFooter({ onClose, entered }: { onClose: () => void; entered: boolean }) {
+export function NavFooter({ onClose, entered }: { onClose: () => void; entered: boolean }) {
   const { t, languageName } = useTranslation();
   const { store, currency } = useTwilight();
 
@@ -376,7 +376,7 @@ function NavFooter({ onClose, entered }: { onClose: () => void; entered: boolean
  * forces a reflow first, so the closed transform is always painted before the
  * open class flips it — otherwise the slide-in intermittently skipped.
  */
-function useDrawerTransition(open: boolean) {
+export function useDrawerTransition(open: boolean) {
   const rootRef = useRef<HTMLDivElement>(null);
   const [mounted, setMounted] = useState(open);
   const [entered, setEntered] = useState(false);

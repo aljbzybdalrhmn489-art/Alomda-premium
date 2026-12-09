@@ -28,6 +28,14 @@
 
 @import './05-utilities/font-customization';
 
+// Rukn Rawai Al Khaleej brand layer — last, so it refines the layers above.
+@import './06-brand/tokens';
+@import './06-brand/base';
+@import './06-brand/home';
+@import './06-brand/welcome';
+@import './06-brand/rukn-chrome';
+@import './06-brand/rukn-home';
+
 /* Root basics mirrored from app.css (kept in sync). */
 [dir='rtl'] {
   --font-main: var(--font-ar);

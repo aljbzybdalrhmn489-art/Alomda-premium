@@ -1,0 +1,562 @@
+/* =========================================================================
+   Rukn Rawai Al Khaleej — inner pages: the categories index (`/categories`),
+   a category's title band and every product list with the rukn header.
+   Mobile first, Arabic / RTL first (logical properties). Tokens and the
+   `rk2-product-card` mixin: `rukn-chrome.scss`.
+   Markup: app/components/categories/*, product/ProductListPage.tsx.
+   ========================================================================= */
+
+/* Blush wash behind the categories pages, as on the home page. */
+#main-content:has(.rk2-catpage, .rk2-band) {
+  background: linear-gradient(180deg, var(--rk2-blush) 0%, var(--rk2-ivory) 32%, var(--rk2-ivory) 100%);
+}
+
+/* ---------- Categories index ---------- */
+.rk2-catpage {
+  padding-block: 1rem 1.75rem;
+  font-family: var(--rk2-font);
+  color: var(--rk2-ink);
+}
+
+.rk2-catpage__head {
+  margin-block-end: 1rem;
+  text-align: center;
+
+  .rk2-heading {
+    margin-block-end: 0.15rem;
+  }
+}
+
+.rk2-catpage__intro {
+  max-width: 36rem;
+  margin: 0 auto;
+  color: var(--rk2-muted);
+  font-size: 0.9375rem;
+  line-height: 1.7;
+}
+
+/* Rows always end full: a lone last card widens instead of leaving a hole
+   (on phones the odd fifth card becomes one wide card, as in the reference). */
+.rk2-catgrid {
+  --cols: 2;
+  --gap: 0.75rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rk2-catcard {
+  flex: 1 0 calc((100% - (var(--cols) - 1) * var(--gap)) / var(--cols));
+  min-width: 0;
+}
+
+.rk2-catcard__link {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  height: 100%;
+  min-height: 128px;
+  overflow: hidden;
+  isolation: isolate;
+  border: 1px solid rgb(201 162 90 / 18%);
+  border-radius: var(--rk2-radius);
+  background: linear-gradient(150deg, #ffffff 0%, #fbf4f2 55%, var(--rk2-blush) 100%);
+  box-shadow: 0 10px 24px -18px rgb(59 31 79 / 42%);
+  color: var(--rk2-ink);
+  text-decoration: none;
+  transition:
+    box-shadow 0.3s ease,
+    transform 0.3s ease,
+    border-color 0.3s ease;
+
+  &:active {
+    transform: scale(0.98);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--rk2-royal);
+    outline-offset: 3px;
+  }
+}
+
+@media (hover: hover) {
+  .rk2-catcard__link:hover {
+    border-color: rgb(201 162 90 / 45%);
+    box-shadow: 0 18px 34px -18px rgb(59 31 79 / 45%);
+    transform: translateY(-3px);
+
+    .rk2-catcard__media img {
+      transform: scale(1.06);
+    }
+
+    .rk2-catcard__go {
+      background: var(--rk2-royal);
+      color: var(--rk2-ivory);
+    }
+  }
+}
+
+.rk2-catcard__body {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 0.35rem;
+  // The copy keeps a fixed share, so one long Arabic word ("الإلكترونيات")
+  // fits whole; on a widened card the photo takes the extra room.
+  width: min(56%, 15rem);
+  padding: 0.85rem 0.8rem;
+  padding-inline-end: 0;
+}
+
+.rk2-catcard__icon {
+  color: var(--rk2-gold-deep);
+  font-size: 1.6rem;
+  line-height: 1;
+}
+
+.rk2-catcard__sprig {
+  width: 1.65rem;
+  height: 1.65rem;
+  color: var(--rk2-gold);
+}
+
+.rk2-catcard__name {
+  color: var(--rk2-royal);
+  font-size: clamp(0.875rem, 3.8vw, 1rem);
+  font-weight: 800;
+  line-height: 1.4;
+  // Last resort only: words wrap between words.
+  overflow-wrap: anywhere;
+}
+
+.rk2-catcard__go {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  margin-block-start: 0.2rem;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 4px 12px -6px rgb(59 31 79 / 40%);
+  color: var(--rk2-royal);
+  font-size: 1rem;
+  transition:
+    background-color 0.3s ease,
+    color 0.3s ease;
+
+  [dir='ltr'] & i {
+    transform: scaleX(-1);
+  }
+}
+
+/* The photo fades into the card on the copy side instead of a hard edge. */
+.rk2-catcard__media {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 20rem;
+  margin-inline-start: auto;
+  mask-image: linear-gradient(to right, #000 50%, transparent 96%);
+
+  img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.6s ease;
+  }
+}
+
+[dir='ltr'] .rk2-catcard__media {
+  mask-image: linear-gradient(to left, #000 50%, transparent 96%);
+}
+
+/* No photo in Salla: the name's first letter in gold on a soft disc. */
+.rk2-catcard__media--empty {
+  display: grid;
+  place-items: center;
+  margin-inline-start: 0;
+  mask-image: none;
+
+  [dir='ltr'] & {
+    mask-image: none;
+  }
+}
+
+.rk2-catcard__monogram {
+  display: grid;
+  place-items: center;
+  width: clamp(56px, 16vw, 84px);
+  aspect-ratio: 1;
+  border: 1px solid rgb(201 162 90 / 35%);
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 30%, #ffffff 0%, var(--rk2-blush) 100%);
+  font-size: clamp(1.5rem, 6vw, 2.25rem);
+  font-weight: 800;
+  color: var(--rk2-gold-deep);
+}
+
+/* ---------- Ads, sub-categories, product rows ---------- */
+.rk2-catpage__ads {
+  margin-block-start: 1.25rem;
+}
+
+.rk2-catpage__section {
+  margin-block-start: 1.5rem;
+}
+
+.rk2-subcats__group + .rk2-subcats__group {
+  margin-block-start: 0.9rem;
+}
+
+.rk2-subcats__name {
+  margin: 0 0 0.45rem;
+  color: var(--rk2-royal);
+  font-size: 0.9375rem;
+  font-weight: 800;
+}
+
+.rk2-subcats__list {
+  display: flex;
+  gap: 0.5rem;
+  margin: 0 -1rem;
+  padding: 0.15rem 1rem 0.35rem;
+  list-style: none;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+.rk2-subcats__chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 38px;
+  padding: 0.3rem 1rem;
+  border: 1px solid rgb(201 162 90 / 32%);
+  border-radius: 999px;
+  background: #ffffff;
+  color: var(--rk2-royal);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  white-space: nowrap;
+  text-decoration: none;
+  transition:
+    border-color 0.25s ease,
+    background-color 0.25s ease;
+
+  &:hover {
+    border-color: var(--rk2-gold);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--rk2-gold-deep);
+    outline-offset: 2px;
+  }
+
+  &--all {
+    border-color: transparent;
+    background: linear-gradient(135deg, var(--rk2-royal) 0%, var(--rk2-royal-deep) 100%);
+    color: var(--rk2-ivory);
+  }
+}
+
+.rk2-catpage__products > * {
+  margin-block-start: 1.5rem;
+}
+
+@media (min-width: 768px) {
+  .rk2-catpage {
+    padding-block: 1.75rem 3rem;
+  }
+
+  /* Column counts come from the number of categories (CategoriesPage.tsx). */
+  .rk2-catgrid {
+    --cols: var(--cols-md, 3);
+    --gap: 1.25rem;
+  }
+
+  .rk2-catcard__link {
+    min-height: 168px;
+  }
+
+  .rk2-catcard__body {
+    gap: 0.55rem;
+    padding: 1.25rem;
+    padding-inline-end: 0;
+  }
+
+  .rk2-catcard__name {
+    font-size: 1.125rem;
+  }
+
+  .rk2-catcard__go {
+    width: 36px;
+    height: 36px;
+  }
+
+  .rk2-catpage__ads,
+  .rk2-catpage__section,
+  .rk2-catpage__products > * {
+    margin-block-start: 2.25rem;
+  }
+
+  .rk2-subcats__list {
+    flex-wrap: wrap;
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+  }
+}
+
+@media (min-width: 1200px) {
+  .rk2-catgrid {
+    --cols: var(--cols-lg, 4);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rk2-catcard__link,
+  .rk2-catcard__media img,
+  .rk2-catcard__go {
+    transition: none;
+  }
+}
+
+/* ---------- Category title band ---------- */
+.rk2-band {
+  font-family: var(--rk2-font);
+}
+
+/* Purple panel that continues the header: it tucks under the header's curved
+   gold edge and closes with its own rounded edge. */
+.rk2-band__panel {
+  margin-block-start: -28px;
+  padding-block-start: 28px;
+  border-end-start-radius: 28px;
+  border-end-end-radius: 28px;
+  background:
+    radial-gradient(90% 140% at 100% 0%, var(--rk2-royal-soft) 0%, transparent 60%),
+    linear-gradient(180deg, var(--rk2-royal) 0%, var(--rk2-royal-deep) 100%);
+  color: #ffffff;
+}
+
+.rk2-band__inner {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 128px;
+  padding-block: 0.75rem 1.25rem;
+}
+
+.rk2-band__back {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 10%);
+  color: #ffffff;
+
+  svg {
+    width: 22px;
+    height: 22px;
+  }
+
+  [dir='ltr'] & svg {
+    transform: scaleX(-1);
+  }
+
+  &:hover {
+    background: rgb(255 255 255 / 18%);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--rk2-gold-light);
+    outline-offset: 2px;
+  }
+}
+
+.rk2-band__copy {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.rk2-band__title {
+  margin: 0;
+  color: #ffffff;
+  font-size: clamp(1.375rem, 5.5vw, 2.25rem);
+  font-weight: 800;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.rk2-band__text {
+  display: -webkit-box;
+  margin: 0.25rem 0 0;
+  overflow: hidden;
+  color: rgb(255 255 255 / 84%);
+  font-size: 0.875rem;
+  line-height: 1.7;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.rk2-band__media {
+  flex: none;
+  width: 92px;
+  height: 92px;
+  overflow: hidden;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 8%);
+  box-shadow: 0 0 0 2px rgb(236 213 158 / 45%);
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}
+
+/* Sub-category chips on the ivory below the band; swipe on phones. */
+.rk2-chips__list {
+  display: flex;
+  gap: 0.5rem;
+  /* block margins only: the inline ones centre the `.container` */
+  margin-block: 0;
+  padding-block: 0.875rem 0.25rem;
+  overflow-x: auto;
+  list-style: none;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+.rk2-chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 38px;
+  padding-inline: 1.1rem;
+  border: 1px solid rgb(201 162 90 / 24%);
+  border-radius: 999px;
+  background: #ffffff;
+  box-shadow: 0 4px 12px -8px rgb(59 31 79 / 30%);
+  color: var(--rk2-ink);
+  font-size: 0.875rem;
+  font-weight: 600;
+  white-space: nowrap;
+
+  &:hover {
+    border-color: var(--rk2-royal-soft);
+  }
+
+  &.is-current {
+    border-color: var(--rk2-royal);
+    background: var(--rk2-royal);
+    color: #ffffff;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--rk2-royal);
+    outline-offset: 2px;
+  }
+}
+
+@media (min-width: 768px) {
+  .rk2-band__inner {
+    gap: 1.25rem;
+    min-height: 180px;
+  }
+
+  .rk2-band__text {
+    font-size: 1rem;
+  }
+
+  .rk2-band__media {
+    width: 140px;
+    height: 140px;
+  }
+
+  .rk2-chips__list {
+    flex-wrap: wrap;
+    padding-block-start: 1.25rem;
+  }
+}
+
+/* ---------- Product lists (rukn header) ---------- */
+.s-catalog--rukn {
+  font-family: var(--rk2-font);
+
+  @include rk2-product-card;
+
+  #page-main-title {
+    color: var(--rk2-ink);
+    font-weight: 800;
+  }
+
+  .s-catalog-toolbar {
+    border-color: rgb(201 162 90 / 22%);
+    background: #ffffff;
+  }
+
+  .s-catalog-toolbar__views button[aria-pressed='true'] {
+    background: var(--rk2-royal);
+    color: #ffffff;
+  }
+
+  .s-catalog-toolbar__sort b,
+  .s-catalog-toolbar__filters-toggle {
+    color: var(--rk2-royal);
+  }
+}
+
+/* A category list starts right under its band. */
+.rk2-band + .s-catalog--rukn {
+  padding-block-start: 1rem;
+}
+
+@media (max-width: 767px) {
+  /* A clear "Filter" button rather than a bare icon. */
+  .s-catalog--rukn .s-catalog-toolbar__filters-trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    width: auto;
+    min-height: 36px;
+    padding-inline: 0.75rem;
+    border: 1px solid rgb(201 162 90 / 32%);
+    border-radius: 12px;
+    background: #ffffff;
+    color: var(--rk2-royal);
+    font-size: 0.875rem;
+    font-weight: 700;
+  }
+
+  .s-catalog--rukn .s-catalog-toolbar__filters-label {
+    display: inline;
+  }
+
+  /* Below the band the purple header stays at the top, not the mobile title
+     bar the sticky toolbar pins under elsewhere, so it keeps its place. */
+  .rk2-band + .s-catalog--rukn .s-catalog-toolbar-sticky {
+    position: static;
+    margin-block-start: 0;
+    transform: none;
+    visibility: visible;
+    box-shadow: none;
+  }
+}

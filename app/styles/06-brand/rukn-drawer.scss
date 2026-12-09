@@ -1,0 +1,446 @@
+/* Rukn phone menu drawer (`RuknNavDrawer.tsx`): a side panel from the start
+   edge (right in Arabic, left in English) over a blurred backdrop. Ivory panel,
+   a purple brand band with a gold edge, a welcome card, rows of line icons,
+   the store's social accounts and, for a customer, logout.
+   Phones only: tablets and desktop keep the store-menu drawer (header.scss). */
+
+.rk2-drawer-root {
+  position: fixed;
+  inset: 0;
+  /* above the phone bottom bar (220, mobile-bottom-bar.scss): a modal covers it */
+  z-index: 230;
+  pointer-events: none;
+  font-family: var(--rk2-font);
+
+  &.is-open {
+    pointer-events: auto;
+  }
+}
+
+.rk2-drawer__backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgb(36 18 48 / 45%);
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+
+  .rk2-drawer-root.is-open & {
+    opacity: 1;
+  }
+}
+
+.rk2-drawer {
+  --rk2-drawer-from: 100%;
+
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  display: flex;
+  flex-direction: column;
+  inline-size: min(88vw, 400px);
+  background:
+    radial-gradient(120% 40% at 0% 100%, rgb(91 54 114 / 6%) 0%, transparent 70%),
+    var(--rk2-ivory);
+  color: var(--rk2-ink);
+  box-shadow: 0 0 40px -10px rgb(36 18 48 / 45%);
+  transform: translateX(var(--rk2-drawer-from));
+  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+  outline: none;
+
+  [dir='ltr'] & {
+    --rk2-drawer-from: -100%;
+  }
+
+  .rk2-drawer-root.is-open & {
+    transform: translateX(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rk2-drawer,
+  .rk2-drawer__backdrop {
+    transition: none;
+  }
+}
+
+/* ---------- Head: brand band + close ---------- */
+.rk2-drawer__head {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-shrink: 0;
+  min-block-size: 112px;
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+.rk2-drawer__brand {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 74%;
+  min-block-size: 112px;
+  padding: 0.75rem 1rem 1.1rem;
+  background:
+    radial-gradient(120% 160% at 50% -40%, var(--rk2-royal-soft) 0%, transparent 60%),
+    linear-gradient(180deg, var(--rk2-royal) 0%, var(--rk2-royal-deep) 100%);
+  /* the soft curve of the reference, traced by a gold hairline */
+  border-end-end-radius: 100% 70%;
+  box-shadow:
+    2px 2px 0 0 var(--rk2-gold),
+    0 14px 30px -18px rgb(36 18 48 / 70%);
+
+  [dir='ltr'] & {
+    box-shadow:
+      -2px 2px 0 0 var(--rk2-gold),
+      0 14px 30px -18px rgb(36 18 48 / 70%);
+  }
+
+  img {
+    max-block-size: 56px;
+    inline-size: auto;
+    object-fit: contain;
+  }
+
+  .rk-wordmark__name {
+    font-size: 1.5rem;
+  }
+}
+
+.rk2-drawer__close {
+  display: grid;
+  place-items: center;
+  inline-size: 44px;
+  block-size: 44px;
+  margin: 1rem 0.75rem 0;
+  border-radius: 50%;
+  color: var(--rk2-royal);
+  transition: background-color 0.2s ease;
+
+  svg {
+    inline-size: 24px;
+    block-size: 24px;
+  }
+
+  &:hover,
+  &:focus-visible {
+    background: rgb(59 31 79 / 8%);
+  }
+}
+
+/* ---------- Body ---------- */
+.rk2-drawer__body {
+  flex: 1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 1rem 1rem calc(1.25rem + env(safe-area-inset-bottom, 0px));
+}
+
+/* ---------- Welcome card ---------- */
+.rk2-drawer__welcome {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 1rem;
+  border-radius: 22px;
+  background: linear-gradient(135deg, #f4ecf7 0%, var(--rk2-blush) 100%);
+  border: 1px solid rgb(201 162 90 / 18%);
+  overflow: hidden;
+}
+
+.rk2-drawer__avatar {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  inline-size: 72px;
+  block-size: 72px;
+  border-radius: 50%;
+  background: linear-gradient(160deg, #ffffff 0%, #efe4f3 100%);
+  box-shadow:
+    0 0 0 2px var(--rk2-gold),
+    0 8px 18px -10px rgb(59 31 79 / 40%);
+  color: var(--rk2-royal-soft);
+  overflow: hidden;
+
+  svg {
+    inline-size: 38px;
+    block-size: 38px;
+  }
+
+  img {
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+  }
+}
+
+.rk2-drawer__welcome-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.2rem;
+  min-inline-size: 0;
+}
+
+.rk2-drawer__hello {
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: var(--rk2-royal);
+}
+
+.rk2-drawer__name {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--rk2-ink);
+  overflow-wrap: anywhere;
+}
+
+.rk2-drawer__lead {
+  font-size: 0.8rem;
+  line-height: 1.6;
+  color: var(--rk2-muted);
+}
+
+.rk2-drawer__cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin-block-start: 0.4rem;
+  min-block-size: 40px;
+  padding: 0.4rem 1.1rem;
+  border-radius: 999px;
+  background: linear-gradient(180deg, var(--rk2-royal-soft) 0%, var(--rk2-royal) 100%);
+  color: #ffffff;
+  font-size: 0.85rem;
+  font-weight: 700;
+  box-shadow: 0 8px 18px -10px rgb(59 31 79 / 60%);
+
+  svg {
+    inline-size: 18px;
+    block-size: 18px;
+  }
+
+  &:hover {
+    color: #ffffff;
+    filter: brightness(1.08);
+  }
+}
+
+/* ---------- Rows ---------- */
+.rk2-drawer__list {
+  margin-block-start: 0.5rem;
+
+  & + & {
+    border-block-start: 1px solid rgb(59 31 79 / 12%);
+    padding-block-start: 0.35rem;
+  }
+
+  > li + li {
+    border-block-start: 1px solid var(--rk2-line);
+  }
+}
+
+.rk2-drawer-row {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  inline-size: 100%;
+  min-block-size: 56px;
+  padding: 0.4rem 0.15rem;
+  text-align: start;
+  color: var(--rk2-ink);
+  border-radius: 14px;
+  transition: background-color 0.2s ease;
+
+  &:hover,
+  &:focus-visible {
+    background: rgb(59 31 79 / 4%);
+    color: var(--rk2-ink);
+  }
+}
+
+.rk2-drawer-row__icon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  inline-size: 42px;
+  block-size: 42px;
+  border-radius: 14px;
+  background: #f3ebf6;
+  color: var(--rk2-royal);
+
+  svg {
+    inline-size: 22px;
+    block-size: 22px;
+  }
+}
+
+.rk2-drawer-row__label {
+  flex: 1;
+  font-size: 0.98rem;
+  font-weight: 700;
+}
+
+.rk2-drawer-row__chevron {
+  flex-shrink: 0;
+  inline-size: 18px;
+  block-size: 18px;
+  color: var(--rk2-royal-soft);
+  transition: transform 0.2s ease;
+
+  [dir='ltr'] & {
+    transform: scaleX(-1);
+  }
+
+  .rk2-drawer__expand.is-open &.is-toggle {
+    transform: rotate(-90deg);
+  }
+}
+
+/* ---------- Expanding rows (customer service, policies) ---------- */
+.rk2-drawer__panel {
+  padding: 0 0.25rem 0.75rem;
+
+  .account-sheet__contacts {
+    border-radius: 16px;
+    background: #ffffff;
+    border: 1px solid var(--rk2-line);
+  }
+
+  /* The account sheet staggers these rows in under its own `.is-in`; here the
+     row's panel opening is the entrance, so they show as they are. */
+  .account-sheet__contact-item {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.rk2-drawer__sublist {
+  display: grid;
+  gap: 0.1rem;
+  padding-inline-start: 3.25rem;
+}
+
+.rk2-drawer__sublink {
+  display: block;
+  padding: 0.5rem 0.25rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--rk2-ink-soft);
+
+  &:hover {
+    color: var(--rk2-royal);
+  }
+}
+
+/* ---------- Language / branch / currency (HeaderNav's NavFooter) ---------- */
+.rk2-drawer .site-nav-drawer__foot {
+  margin-block-start: 0.75rem;
+  padding: 0.75rem 0.5rem;
+  border-block-start: 1px solid rgb(59 31 79 / 12%);
+
+  .site-nav-drawer__loc {
+    min-block-size: 40px;
+    font-weight: 700;
+    color: var(--rk2-royal);
+  }
+
+  .site-nav-drawer__loc-icon,
+  .site-nav-drawer__loc-caret {
+    color: var(--rk2-gold-deep);
+  }
+}
+
+/* ---------- Social ---------- */
+.rk2-drawer__social {
+  margin-block-start: 1rem;
+}
+
+.rk2-drawer__social-title {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  margin-block-end: 0.85rem;
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: var(--rk2-royal);
+
+  &::before,
+  &::after {
+    content: '';
+    flex: 1;
+    block-size: 1px;
+    background: linear-gradient(90deg, transparent, var(--rk2-gold));
+  }
+
+  &::after {
+    background: linear-gradient(90deg, var(--rk2-gold), transparent);
+  }
+}
+
+.rk2-drawer__social-icons {
+  display: block;
+
+  .s-social-list {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.75rem;
+  }
+
+  .s-social-link a {
+    display: grid;
+    place-items: center;
+    inline-size: 50px;
+    block-size: 50px;
+    border-radius: 14px;
+    background: #ffffff;
+    border: 1px solid rgb(201 162 90 / 18%);
+    box-shadow: 0 8px 18px -12px rgb(59 31 79 / 35%);
+    color: var(--rk2-royal);
+  }
+
+  svg {
+    inline-size: 22px;
+    block-size: 22px;
+    fill: currentColor;
+  }
+}
+
+/* ---------- Logout ---------- */
+.rk2-drawer__logout {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  inline-size: 100%;
+  min-block-size: 52px;
+  margin-block-start: 1.25rem;
+  border-radius: 999px;
+  background: #efe4f4;
+  color: var(--rk2-royal);
+  font-size: 0.95rem;
+  font-weight: 700;
+  transition: background-color 0.2s ease;
+
+  svg {
+    inline-size: 22px;
+    block-size: 22px;
+  }
+
+  &:hover,
+  &:focus-visible {
+    background: #e6d7ee;
+  }
+}
+
+/* The header's button stays only where the Rukn drawer exists (phones) when
+   the store menu is empty: wider screens have nothing to open. */
+@media (min-width: 768px) {
+  .site-header__nav-btn--phone {
+    display: none;
+  }
+}

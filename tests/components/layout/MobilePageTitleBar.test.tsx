@@ -5,6 +5,7 @@ import { MobilePageTitleBar } from '../../../app/components/layout/MobilePageTit
 const state = {
   routeIds: [] as string[],
   title: 'Cart' as string | undefined,
+  settings: {} as Record<string, unknown>,
 };
 
 vi.mock('@tanstack/react-router', () => ({
@@ -25,9 +26,14 @@ vi.mock('@salla.sa/twilight-theme-engine/i18n', () => ({
   useTranslation: () => ({ t: (_k: string, fb?: string) => fb ?? _k }),
 }));
 
+vi.mock('@salla.sa/twilight-theme-engine/providers', () => ({
+  useTwilight: () => ({ theme: { settings: state.settings } }),
+}));
+
 beforeEach(() => {
   state.routeIds = [];
   state.title = 'Cart';
+  state.settings = { header_style: 'classic' };
 });
 
 describe('MobilePageTitleBar', () => {
@@ -48,5 +54,38 @@ describe('MobilePageTitleBar', () => {
     state.routeIds = ['/{-$locale}/$slug/p{$id}'];
     const { container } = render(<MobilePageTitleBar />);
     expect(container.querySelector('.mobile-page-title')).toBeNull();
+  });
+
+  it('gives way to the purple title band on category pages with the rukn header', () => {
+    state.routeIds = ['/{-$locale}/$slug/c{$id}'];
+    state.title = 'Skin care';
+    expect(
+      render(<MobilePageTitleBar />).container.querySelector('.mobile-page-title__text')?.textContent
+    ).toBe('Skin care');
+
+    state.settings = { header_style: 'rukn' };
+    const { container } = render(<MobilePageTitleBar />);
+    expect(container.querySelector('.mobile-page-title')).toBeNull();
+  });
+
+  it('keeps the title bar on other pages with the rukn header', () => {
+    state.settings = { header_style: 'rukn' };
+    state.routeIds = ['/{-$locale}/wishlist'];
+    const { container } = render(<MobilePageTitleBar />);
+    expect(container.querySelector('.mobile-page-title__text')?.textContent).toBe('Cart');
+  });
+
+  it('steps aside on the cart with the rukn header (the cart has its own)', () => {
+    state.settings = { header_style: 'rukn' };
+    state.routeIds = ['/{-$locale}/cart'];
+    const { container } = render(<MobilePageTitleBar />);
+    expect(container.querySelector('.mobile-page-title')).toBeNull();
+  });
+
+  it('keeps the title bar on the cart with the classic header', () => {
+    state.settings = { header_style: 'classic' };
+    state.routeIds = ['/{-$locale}/cart'];
+    const { container } = render(<MobilePageTitleBar />);
+    expect(container.querySelector('.mobile-page-title__text')?.textContent).toBe('Cart');
   });
 });

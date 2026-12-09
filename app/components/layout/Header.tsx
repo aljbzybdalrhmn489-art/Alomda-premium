@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useRouterState } from '@tanstack/react-router';
 import { SallaSearch } from '@salla.sa/twilight-components-react/search';
 import { SallaSocial } from '@salla.sa/twilight-components-react/social';
@@ -7,13 +7,19 @@ import { SallaCartSummary } from '@salla.sa/twilight-components-react/cart-summa
 import { useTwilight } from '@salla.sa/twilight-theme-engine/providers';
 import { useTranslation } from '@salla.sa/twilight-theme-engine/i18n';
 import { HookSlot } from '@salla.sa/twilight-theme-engine/hooks';
-import { Image } from '@salla.sa/twilight-theme-engine/common';
-import { MapPinIcon, SearchIcon, ShoppingBagIcon } from '../icons';
+import { Image, Link } from '@salla.sa/twilight-theme-engine/common';
+import { HeartIcon, MapPinIcon, SearchIcon, ShoppingBagIcon } from '../icons';
+import { useIsRuknBandRoute, useRuknChrome } from '../../hooks/useRuknChrome';
 import { useAppSafeAreaTop } from '../../hooks/useAppSafeAreaTop';
 import { useNavHasContent } from '../../hooks/useNavHasContent';
+import { useWordmark } from '../../hooks/useWordmark';
+import { MOBILE_QUERY } from '../../hooks/useMobileViewport';
+import { useDeliveryLocation } from '../../hooks/useDeliveryLocation';
+import { DeliveryLocationButton } from '../common/DeliveryLocationButton';
 import { HOME_ROUTE_ID, PRODUCT_ROUTE_ID } from '../../lib/routeIds';
 import { HeaderMainMenu } from './HeaderMainMenu';
 import { HeaderNav } from './HeaderNav';
+import { RuknNavDrawer } from './RuknNavDrawer';
 import { HeaderTopnav } from './HeaderTopnav';
 import { PageAdvertisements } from './PageAdvertisements';
 
@@ -99,7 +105,10 @@ function HeaderIntro({ isHomePage }: { isHomePage: boolean }) {
  *    mega-menu (`HeaderMainMenu`) · action icons. Below `lg` it collapses to the
  *    same mobile bar as lite (burger + drawer + icons).
  *
- * The menu opens a slide-in drawer at every breakpoint ({@link HeaderNav}); the
+ * The menu opens a slide-in drawer ({@link HeaderNav}); with the `rukn` header,
+ * phones get the Rukn drawer instead ({@link RuknNavDrawer}: brand, welcome /
+ * account card, pages, service, social, logout), which also stands in for the
+ * phone account icon that header used to have. The
  * search icon opens the Salla search modal through the `search::open` event
  * (the `<SallaSearch />` instance mounted at the end of this header). Styling
  * lives in `styles/04-components/header.scss`. The `header:start` / `header:end`
@@ -114,13 +123,25 @@ interface HeaderProps {
   onNavOpenChange?: (open: boolean) => void;
 }
 
-export function Header({ navOpen: navOpenProp, onNavOpenChange }: HeaderProps = {}) {
+export function Header({
+  navOpen: navOpenProp,
+  onNavOpenChange,
+}: HeaderProps = {}) {
   const { store, theme } = useTwilight();
   const { t } = useTranslation();
   const isDefaultLayout = theme?.settings?.header_layout === 'default';
+  // `header_style: rukn` — the royal-purple brand bar of the Rukn reference design (lite
+  // layout only): account + search at the start, wishlist + cart at the end.
+  const isRukn = useRuknChrome().header;
+  // The categories index and a category list open with their own purple title
+  // band, so on phones they keep this bar (other pages collapse it there).
+  const isRuknBand = useIsRuknBandRoute() && isRukn;
   const stickyEnabled = theme?.settings?.header_is_sticky !== false;
   const navHasContent = useNavHasContent();
   const [navOpenState, setNavOpenState] = useState(false);
+  // Rukn phone menu (`RuknNavDrawer`); tablets and desktop keep `HeaderNav`.
+  const [ruknNavOpen, setRuknNavOpen] = useState(false);
+  const closeRuknNav = useCallback(() => setRuknNavOpen(false), []);
   const navOpen = navOpenProp ?? navOpenState;
   const setNavOpen = (open: boolean) => {
     if (navOpenProp === undefined) setNavOpenState(open);
@@ -191,12 +212,20 @@ export function Header({ navOpen: navOpenProp, onNavOpenChange }: HeaderProps = 
   }, [isDefaultLayout, stickyEnabled, safeTop]);
 
   const searchLabel = t('blocks.header.search', 'Search');
+  const wordmark = useWordmark();
+  // Rukn home on phones: the delivery location entry (Salla's picker) sits in the
+  // purple bar, above the search block. Known on the server (store settings), so
+  // the bar's height is reserved from the first paint (`site-header--delivery`).
+  const deliveryEntry = useDeliveryLocation().showEntry;
+  const showDeliveryRow = isRukn && isHomePage && deliveryEntry;
 
   return (
     <header
       className={`site-header site-header--${isDefaultLayout ? 'default' : 'lite'}${
         isProductPage ? ' site-header--product' : ''
-      }${isHomePage ? ' site-header--home' : ''}`}
+      }${isHomePage ? ' site-header--home' : ''}${isRukn ? ' site-header--rukn' : ''}${isRuknBand ? ' site-header--band' : ''}${
+        showDeliveryRow ? ' site-header--delivery' : ''
+      }`}
       suppressHydrationWarning
     >
       {/* The status bar's height inside the Salla app; nothing in a browser (header.scss). */}
@@ -232,13 +261,18 @@ export function Header({ navOpen: navOpenProp, onNavOpenChange }: HeaderProps = 
           <div className="container site-header__bar-inner">
             {/* The cell stays when the button goes, so the logo keeps its place. */}
             <div className="site-header__nav-toggle">
-              {navHasContent && (
+              {(navHasContent || isRukn) && (
                 <button
                   type="button"
-                  className="header-action"
+                  // Rukn phones always have their own drawer; wider screens only the store menu.
+                  className={`header-action${navHasContent ? '' : ' site-header__nav-btn--phone'}`}
                   aria-label={t('blocks.header.main_menu', 'Menu')}
-                  aria-expanded={navOpen}
-                  onClick={() => setNavOpen(true)}
+                  aria-haspopup="dialog"
+                  aria-expanded={navOpen || ruknNavOpen}
+                  onClick={() => {
+                    if (isRukn && window.matchMedia(MOBILE_QUERY).matches) setRuknNavOpen(true);
+                    else setNavOpen(true);
+                  }}
                 >
                   {/* CSS burger — staggered bars that even out on hover/focus
                       (styles: header.scss `.site-header__burger`). */}
@@ -249,16 +283,32 @@ export function Header({ navOpen: navOpenProp, onNavOpenChange }: HeaderProps = 
                   </span>
                 </button>
               )}
+              {isRukn && <SearchButton label={searchLabel} />}
             </div>
 
             <a className="site-header__brand" href={store?.url || '/'}>
-              <Image
-                src={store?.logo}
-                alt=""
-                priority
-                width={140}
-                height={48}
-              />
+              {store?.logo && !wordmark.enabled ? (
+                <Image src={store.logo} alt="" priority width={140} height={48} />
+              ) : (
+                // Typographic wordmark: chosen in the theme settings, or no logo uploaded yet.
+                <span className="rk-wordmark" aria-hidden="true">
+                  {wordmark.emblem && (
+                    <img
+                      className="rk-wordmark__emblem"
+                      src={wordmark.emblem}
+                      alt=""
+                      width={56}
+                      height={32}
+                      fetchPriority="high"
+                    />
+                  )}
+                  <span className="rk-wordmark__name">{wordmark.text || store?.name}</span>
+                  {wordmark.latin && <span className="rk-wordmark__latin">{wordmark.latin}</span>}
+                  {wordmark.tagline && (
+                    <span className="rk-wordmark__tagline">{wordmark.tagline}</span>
+                  )}
+                </span>
+              )}
               {/* With no intro row, the home page's only `<h1>` is the store name here,
                   as in the engine Header. */}
               <BrandName className="sr-only">{store?.name || 'Store'}</BrandName>
@@ -278,18 +328,33 @@ export function Header({ navOpen: navOpenProp, onNavOpenChange }: HeaderProps = 
               {store?.scope && (
                 <ScopeButton label={store.scope.name || t('blocks.header.branches', 'Branches')} />
               )}
+              {isRukn && (
+                <Link
+                  to="/wishlist"
+                  className="header-action site-header__wishlist"
+                  aria-label={t('common.titles.wishlist', 'Wishlist')}
+                >
+                  <HeartIcon aria-hidden="true" />
+                </Link>
+              )}
               <SallaCartSummary className="header-action">
                 <ShoppingBagIcon slot="icon" aria-hidden="true" />
               </SallaCartSummary>
-              <SearchButton label={searchLabel} />
+              {!isRukn && <SearchButton label={searchLabel} />}
             </div>
           </div>
+          {showDeliveryRow && (
+            <div className="container site-header__delivery">
+              <DeliveryLocationButton />
+            </div>
+          )}
         </div>
       </div>
 
       {showIntro && <HeaderIntro isHomePage={isHomePage} />}
 
       <HeaderNav open={navOpen} onClose={() => setNavOpen(false)} />
+      {isRukn && <RuknNavDrawer open={ruknNavOpen} onClose={closeRuknNav} />}
 
       <SallaSearch suppressHydrationWarning />
 

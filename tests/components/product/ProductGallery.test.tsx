@@ -198,6 +198,22 @@ describe('ProductGallery first image', () => {
     // Its skeleton reserves the model's height instead of a square.
     expect(html).toContain('product-gallery--model');
   });
+
+  it("shows the 3D slide's photo as a slotted poster, so it is never blank", () => {
+    // Nothing defines <model-viewer>: an undefined element paints only its children.
+    const model = {
+      ...product,
+      images: [
+        { id: 9, url: 'https://cdn.test/poster.jpg', alt: 'Lamp', three_d_image_url: 'https://cdn.test/a.glb' },
+      ],
+    } as unknown as Product;
+    const { container } = render(<ProductGallery product={model} />);
+
+    const poster = container.querySelector<HTMLImageElement>('model-viewer > img[slot="poster"]');
+    expect(poster).not.toBeNull();
+    expect(poster!.getAttribute('src')).toBe('https://cdn.test/poster.jpg');
+    expect(poster!.getAttribute('alt')).toBe('Lamp');
+  });
 });
 
 describe('ProductGallery in the Salla app', () => {

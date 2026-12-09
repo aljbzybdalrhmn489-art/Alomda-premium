@@ -1,0 +1,698 @@
+/* =========================================================================
+   Rukn Rawai Al Khaleej — footer (`footer_style: rukn`, RuknFooter.tsx).
+   Ivory page, royal purple brand head with a curved gold edge, soft link
+   cards, contact, official details, the merchant's features, payment
+   methods, a light skyline and a curved purple bottom edge. Tokens:
+   `rukn-chrome.scss` (:root). Logical properties throughout (RTL first).
+   ========================================================================= */
+
+.rk2-footer {
+  --rk2-footer-line: rgb(91 54 114 / 16%);
+  --rk2-footer-gold-line: rgb(201 162 90 / 38%);
+  --rk2-footer-curve: clamp(26px, 6vw, 64px);
+
+  position: relative;
+  margin-block-start: clamp(2rem, 5vw, 4rem);
+  font-family: var(--rk2-font);
+  color: var(--rk2-ink);
+  background: linear-gradient(180deg, #ffffff 0%, var(--rk2-ivory) 100%);
+
+  a:focus-visible,
+  button:focus-visible {
+    outline: 2px solid var(--rk2-gold);
+    outline-offset: 2px;
+  }
+}
+
+/* ---------- Brand head ---------- */
+.rk2-footer__head {
+  position: relative;
+  padding: clamp(1.5rem, 4vw, 2.25rem) 1rem calc(var(--rk2-footer-curve) * 0.6 + 1.25rem);
+  text-align: center;
+  color: #ffffff;
+  background:
+    radial-gradient(120% 140% at 50% 0%, rgb(255 255 255 / 10%) 0%, transparent 55%),
+    linear-gradient(180deg, var(--rk2-royal-soft) 0%, var(--rk2-royal) 55%, var(--rk2-royal-deep) 100%);
+  border-end-start-radius: 50% var(--rk2-footer-curve);
+  border-end-end-radius: 50% var(--rk2-footer-curve);
+  box-shadow:
+    0 3px 0 var(--rk2-gold),
+    0 16px 30px -20px rgb(59 31 79 / 60%);
+}
+
+.rk2-footer__brand {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  text-decoration: none;
+  color: inherit;
+}
+
+.rk2-footer__wordmark {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.15rem;
+}
+
+.rk2-footer__emblem {
+  width: auto;
+  height: 32px;
+  margin-block-end: 0.25rem;
+  object-fit: contain;
+}
+
+.rk2-footer__name {
+  font-size: clamp(1.6rem, 5.4vw, 2.4rem);
+  font-weight: 800;
+  line-height: 1.25;
+  background: var(--rk2-gold-grad);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.rk2-footer__latin {
+  font-size: clamp(0.62rem, 1.8vw, 0.78rem);
+  font-weight: 600;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: rgb(255 255 255 / 92%);
+}
+
+.rk2-footer__logo {
+  display: inline-flex;
+  padding: 0.5rem 1rem;
+  border-radius: 16px;
+  background: rgb(255 255 255 / 96%);
+  box-shadow: 0 0 0 1px var(--rk2-footer-gold-line);
+
+  img {
+    width: auto;
+    max-width: 180px;
+    height: 52px;
+    object-fit: contain;
+  }
+}
+
+.rk2-footer__tagline {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  margin: 0.6rem 0 0;
+  font-size: clamp(0.9rem, 2.6vw, 1.05rem);
+  font-weight: 700;
+  color: var(--rk2-gold-light);
+
+  &::before,
+  &::after {
+    content: '';
+    inline-size: clamp(1.5rem, 6vw, 3rem);
+    block-size: 1px;
+    background: currentColor;
+    opacity: 0.7;
+  }
+}
+
+/* ---------- Body: links | contact + official ---------- */
+.rk2-footer__body {
+  display: grid;
+  gap: clamp(1.75rem, 4vw, 2.5rem);
+  padding-block: clamp(1.75rem, 4vw, 3rem) clamp(1.25rem, 3vw, 2rem);
+
+  @media (min-width: 1024px) {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    align-items: start;
+    gap: 3rem;
+  }
+}
+
+.rk2-footer__title-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  margin-block-end: 1.1rem;
+}
+
+.rk2-footer__title {
+  margin: 0;
+  font-size: clamp(1.3rem, 3.6vw, 1.7rem);
+  font-weight: 800;
+  line-height: 1.3;
+  color: var(--rk2-royal);
+}
+
+/* The leaf points outwards on both sides, in either direction. */
+.rk2-footer__sprig {
+  flex: 0 1 64px;
+  min-inline-size: 28px;
+  height: auto;
+  color: var(--rk2-gold);
+}
+
+.rk2-footer__sprig--flip {
+  transform: scaleX(-1);
+}
+
+[dir='ltr'] .rk2-footer__sprig {
+  transform: scaleX(-1);
+}
+
+[dir='ltr'] .rk2-footer__sprig--flip {
+  transform: none;
+}
+
+.rk2-footer__link-grid {
+  display: grid;
+  gap: 0.7rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  @media (min-width: 340px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @media (max-width: 519px) {
+    gap: 0.55rem;
+  }
+}
+
+.rk2-footer__link {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  block-size: 100%;
+  min-block-size: 56px;
+  padding: 0.7rem 1rem;
+  border: 1px solid var(--rk2-footer-line);
+  border-radius: 14px;
+  background: #ffffff;
+  box-shadow: 0 8px 18px -14px rgb(59 31 79 / 38%);
+  color: var(--rk2-ink);
+  font-size: 0.95rem;
+  font-weight: 700;
+  line-height: 1.4;
+  text-decoration: none;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    transform 0.2s ease;
+
+  /* two narrow cards a row on phones: smaller type, the label may take two lines */
+  @media (max-width: 519px) {
+    gap: 0.5rem;
+    min-block-size: 52px;
+    padding: 0.6rem 0.65rem;
+    font-size: 0.84rem;
+
+    .rk2-footer__link-icon {
+      inline-size: 24px;
+      block-size: 24px;
+    }
+
+    .rk2-footer__link-chevron {
+      inline-size: 14px;
+      block-size: 14px;
+    }
+  }
+
+  &:hover {
+    border-color: rgb(91 54 114 / 40%);
+    box-shadow: 0 12px 22px -14px rgb(59 31 79 / 45%);
+    transform: translateY(-1px);
+  }
+}
+
+.rk2-footer__link-icon {
+  flex: none;
+  inline-size: 28px;
+  block-size: 28px;
+  color: var(--rk2-gold-deep);
+}
+
+.rk2-footer__link-text {
+  flex: 1;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.rk2-footer__link-chevron {
+  flex: none;
+  inline-size: 18px;
+  block-size: 18px;
+  color: var(--rk2-royal);
+}
+
+[dir='ltr'] .rk2-footer__link-chevron {
+  transform: scaleX(-1);
+}
+
+.rk2-footer__side {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+/* ---------- Contact ---------- */
+.rk2-footer__contact {
+  text-align: center;
+}
+
+.rk2-footer__contact-head {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+}
+
+.rk2-footer__contact-icon {
+  inline-size: 32px;
+  block-size: 32px;
+  color: var(--rk2-royal);
+}
+
+.rk2-footer__contact-text {
+  margin: 0.35rem 0 1.1rem;
+  font-size: 0.95rem;
+  color: var(--rk2-muted);
+}
+
+.rk2-footer__contact-actions {
+  display: grid;
+  gap: 0.75rem;
+
+  @media (min-width: 520px) {
+    grid-template-columns: repeat(auto-fit, minmax(200px, 300px));
+    justify-content: center;
+  }
+}
+
+.rk2-footer__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem;
+  min-block-size: 52px;
+  padding: 0.45rem 1.25rem;
+  border-radius: 999px;
+  font-size: 1rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+
+  &:hover {
+    transform: translateY(-1px);
+  }
+}
+
+.rk2-footer__btn--whatsapp {
+  color: #ffffff;
+  background: linear-gradient(135deg, var(--rk2-royal-soft) 0%, var(--rk2-royal) 55%, var(--rk2-royal-deep) 100%);
+  box-shadow: 0 12px 22px -14px rgb(59 31 79 / 70%);
+
+  i {
+    font-size: 1.45rem;
+    line-height: 1;
+  }
+}
+
+.rk2-footer__btn--phone {
+  color: var(--rk2-ink);
+  background: #ffffff;
+  border: 1.5px solid rgb(59 31 79 / 55%);
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  padding-inline: 0.4rem 1.25rem;
+}
+
+.rk2-footer__btn-badge {
+  display: grid;
+  place-items: center;
+  inline-size: 38px;
+  block-size: 38px;
+  border-radius: 50%;
+  background: var(--rk2-royal);
+  color: #ffffff;
+  font-size: 1.05rem;
+}
+
+.rk2-footer__contact-list {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.45rem;
+  margin: 1rem 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.95rem;
+  color: var(--rk2-ink-soft);
+
+  li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+  }
+
+  i {
+    color: var(--rk2-gold-deep);
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+
+    &:hover {
+      color: var(--rk2-royal);
+    }
+  }
+}
+
+.rk2-footer__social {
+  display: block;
+  margin-block-start: 1rem;
+
+  .s-social-list {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5rem;
+  }
+
+  .s-social-link a {
+    display: grid;
+    place-items: center;
+    inline-size: 40px;
+    block-size: 40px;
+    border: 1px solid var(--rk2-footer-line);
+    border-radius: 50%;
+    background: #ffffff;
+    color: var(--rk2-royal);
+  }
+
+  svg {
+    inline-size: 16px;
+    block-size: 16px;
+    fill: currentColor;
+  }
+}
+
+/* ---------- Official details ---------- */
+.rk2-footer__official {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem 2rem;
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--rk2-footer-line);
+  border-radius: 16px;
+  background: #ffffff;
+  box-shadow: 0 8px 18px -14px rgb(59 31 79 / 30%);
+
+  /* The shared tax / SBC pieces (FooterOfficial.tsx), in this card's type. */
+  .store-footer__tax,
+  .store-footer__sbc {
+    align-items: center;
+    color: var(--rk2-ink);
+
+    p {
+      margin: 0 0 0.1rem;
+      font-size: 0.8rem;
+      color: var(--rk2-muted);
+      opacity: 1;
+    }
+
+    b {
+      font-size: 1rem;
+      font-weight: 800;
+    }
+  }
+
+  /* no badges: its wrapper would still take a row of the wrapped card */
+  > div:has(> salla-trust-badges:empty) {
+    display: none;
+  }
+}
+
+.rk2-footer__reg {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.rk2-footer__reg-icon {
+  flex: none;
+  inline-size: 36px;
+  block-size: 36px;
+  color: var(--rk2-gold-deep);
+}
+
+.rk2-footer__reg-label {
+  margin: 0 0 0.1rem;
+  font-size: 0.8rem;
+  color: var(--rk2-muted);
+}
+
+.rk2-footer__reg-value {
+  font-size: 1rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+
+/* ---------- Features ---------- */
+.rk2-footer__features {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem 0;
+  margin: 0;
+  padding: 1.25rem 0;
+  list-style: none;
+  border-block: 1px solid var(--rk2-footer-gold-line);
+
+  &.rk2-footer__features--1 {
+    grid-template-columns: 1fr;
+  }
+
+  &.rk2-footer__features--3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  @media (min-width: 640px) {
+    &.rk2-footer__features--4 {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+}
+
+.rk2-footer__feature {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.45rem;
+  padding-inline: 0.5rem;
+  text-align: center;
+  font-size: 0.92rem;
+  font-weight: 700;
+  line-height: 1.45;
+  color: var(--rk2-ink);
+
+  & + & {
+    border-inline-start: 1px solid rgb(59 31 79 / 10%);
+  }
+
+  /* two a row on phones: no divider at the start of the second row */
+  @media (max-width: 639px) {
+    .rk2-footer__features--4 &:nth-child(3) {
+      border-inline-start: 0;
+    }
+  }
+}
+
+.rk2-footer__feature-icon {
+  inline-size: 34px;
+  block-size: 34px;
+  color: var(--rk2-royal);
+}
+
+/* ---------- Payment methods (<salla-payments>: the store's enabled methods) ---------- */
+.rk2-footer__payments {
+  padding-block: 1.25rem 0.5rem;
+
+  .s-payments-list {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.6rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .s-payments-list-item {
+    display: grid;
+    place-items: center;
+    inline-size: 72px;
+    block-size: 46px;
+    padding: 0.4rem 0.6rem;
+    border: 1px solid var(--rk2-footer-line);
+    border-radius: 12px;
+    background: #ffffff;
+    box-shadow: 0 6px 14px -12px rgb(59 31 79 / 40%);
+
+    img {
+      inline-size: 100%;
+      block-size: 100%;
+      object-fit: contain;
+    }
+
+    /* the SBC badge it appends is already in the official details */
+    &:has(a) {
+      display: none;
+    }
+  }
+}
+
+/* ---------- Skyline + curved bottom edge ---------- */
+.rk2-footer__end {
+  margin-block-start: 1rem;
+}
+
+.rk2-footer__skyline {
+  display: block;
+  inline-size: 100%;
+  max-inline-size: 1100px;
+  block-size: auto;
+  margin: 0 auto -1px;
+  padding-inline: 1rem;
+  color: rgb(91 54 114 / 32%);
+}
+
+.rk2-footer__bottom {
+  padding: calc(var(--rk2-footer-curve) * 0.55 + 0.6rem) 1rem calc(1.1rem + env(safe-area-inset-bottom, 0px));
+  text-align: center;
+  color: #ffffff;
+  background: linear-gradient(180deg, var(--rk2-royal) 0%, var(--rk2-royal-deep) 100%);
+  border-start-start-radius: 50% var(--rk2-footer-curve);
+  border-start-end-radius: 50% var(--rk2-footer-curve);
+  box-shadow: 0 -3px 0 var(--rk2-gold);
+}
+
+.rk2-footer__copyright {
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 600;
+  line-height: 1.7;
+}
+
+/* "Made with Salla" on its own line on phones, never split */
+.rk2-footer__copyright [data-testid='store-footer-salla-badge'] {
+  white-space: nowrap;
+
+  @media (max-width: 639px) {
+    display: block;
+    margin-inline-start: 0;
+  }
+
+  a {
+    color: var(--rk2-gold-light);
+    text-decoration: none;
+  }
+}
+
+.rk2-footer__store {
+  color: var(--rk2-gold-light);
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+/* Phones: the purple edge runs on behind the floating bottom bar instead of
+   leaving the page's reserved strip empty under it. */
+@media (max-width: 767px) {
+  .app-inner:has(> .rk2-footer) {
+    padding-bottom: 0;
+  }
+
+  .rk2-footer__bottom {
+    padding-block-end: calc(76px + 1rem + var(--flow-safe-bottom, 0px));
+  }
+}
+
+/* Compact footer (every page but the home page, `RuknFooterCompact`): the
+   store's important links in one slim row and the copyright, on the purple
+   band with its gold edge. */
+.rk2-footer--compact {
+  margin-block-start: clamp(1.5rem, 4vw, 2.5rem);
+  color: #ffffff;
+  background: linear-gradient(180deg, var(--rk2-royal) 0%, var(--rk2-royal-deep) 100%);
+  box-shadow: 0 -3px 0 var(--rk2-gold);
+}
+
+.rk2-footer__compact {
+  display: grid;
+  gap: 0.6rem;
+  justify-items: center;
+  padding-block: 1rem calc(1rem + env(safe-area-inset-bottom, 0px));
+  text-align: center;
+}
+
+.rk2-footer__compact-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.25rem 1.1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rk2-footer__compact-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  color: var(--rk2-gold-light);
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.rk2-footer--compact .rk2-footer__copyright {
+  font-size: 0.8rem;
+  font-weight: 500;
+  opacity: 0.92;
+}
+
+@media (max-width: 767px) {
+  /* the purple band runs on behind the floating bottom bar */
+  .rk2-footer__compact {
+    padding-block-end: calc(76px + 0.75rem + var(--flow-safe-bottom, 0px));
+  }
+
+  /* The product page already reserves room for both fixed bars on <body>
+     (`mobile-bottom-bar.scss`): no second reservation inside the band. */
+  body.product-single.is-sticky-product-bar .rk2-footer__compact {
+    padding-block-end: 1rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rk2-footer__link,
+  .rk2-footer__btn {
+    transition: none;
+
+    &:hover {
+      transform: none;
+    }
+  }
+}

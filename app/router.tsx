@@ -21,8 +21,26 @@ import {
   ProductsSlider,
   SliderProductsWithHeader,
   EnhancedSquareBanners,
+  LuxuryHero,
+  LuxuryCategories,
+  LuxuryProducts,
+  LuxuryFeatures,
+  LuxuryStory,
+  LuxuryBrands,
+  RuknWelcome,
 } from './components/home';
 import { Blog } from './components/home/Blog';
+import {
+  RuknCategories,
+  RuknFeatures,
+  RuknFlashDiscount,
+  RuknHero,
+  RuknOffers,
+  RuknPromoBanner,
+  RuknPromoCards,
+  RuknCampaigns,
+  RuknSearch,
+} from './components/home/rukn';
 import {
   FeaturedProductsSpecialOffer,
   FeaturedProductsWithSpecialProduct,
@@ -77,12 +95,122 @@ registerHomeComponents({
   'slider-products-with-header': SliderProductsWithHeader,
   'enhanced-square-banners': EnhancedSquareBanners,
   blog: Blog,
+  // Rukn Rawai Al Khaleej luxury blocks (declared in twilight.json).
+  'luxury-hero': LuxuryHero,
+  'luxury-categories': LuxuryCategories,
+  'luxury-products': LuxuryProducts,
+  'luxury-features': LuxuryFeatures,
+  'luxury-story': LuxuryStory,
+  'luxury-brands': LuxuryBrands,
+  // Welcome screen (emblem, product stage, shop / login / sign-up). Opt-in block.
+  'rukn-welcome': RuknWelcome,
+  // Rukn home page (reference design): hero slides, service strip, the store's
+  // real Salla categories, a promo banner and a row of real discounted products.
+  'rukn-hero': RuknHero,
+  'rukn-features': RuknFeatures,
+  'rukn-categories': RuknCategories,
+  'rukn-promo-banner': RuknPromoBanner,
+  'rukn-offers': RuknOffers,
+  // Ad cards side by side, ending-soon discounts (real `discount_ends` only), search field.
+  'rukn-promo-cards': RuknPromoCards,
+  // A list of campaigns (panel + real products each) in one block.
+  'rukn-campaigns': RuknCampaigns,
+  'rukn-flash-discount': RuknFlashDiscount,
+  'rukn-search': RuknSearch,
 });
 
 // Wrapper `<section>` classes for `featured-products` — the engine only styles
 // the literal `styleN` values; this covers the semantic `view_style`s too.
 // `custom-testimonials` gets `s-block--full-bg` so the gray band runs edge-to-edge.
+// Rukn blocks reserve their own `height` with an empty placeholder: with none,
+// the engine draws its products-slider skeleton (~512px tall, over the reserve),
+// and each block snapped from 512px to its real height as it mounted (CLS).
+const RESERVE_ONLY = <></>;
+
 registerHomeComponentConfig({
+  // The brands strip mounts with the page: its height (shorter than the 400px
+  // default reservation) settles while it is still below the fold, instead of
+  // pulling the blocks under it up as it scrolls in (CLS). The grid keeps the default.
+  brands: {
+    renderOnMount: (data) => {
+      const d = data.display as unknown;
+      const v = Array.isArray(d) ? d[0] : d;
+      return (v && typeof v === 'object' ? (v as { value?: unknown }).value : v) === 'strip';
+    },
+  },
+  // Rukn home blocks: reserve roughly their loaded height so lazy placements don't jump.
+  'rukn-hero': {
+    className: 's-block s-block--rukn-hero',
+    height: 'clamp(150px, 36vw, 460px)',
+    placeholder: RESERVE_ONLY,
+  },
+  'rukn-features': {
+    className: 's-block s-block--rukn-features',
+    height: '120px',
+    placeholder: RESERVE_ONLY,
+  },
+  'rukn-categories': {
+    className: 's-block s-block--rukn-categories',
+    height: 'clamp(128px, 11vw, 160px)',
+    placeholder: RESERVE_ONLY,
+  },
+  'rukn-campaigns': {
+    className: 's-block s-block--rukn-campaigns',
+    height: 'clamp(420px, 40vw, 620px)',
+    placeholder: RESERVE_ONLY,
+  },
+  'rukn-promo-banner': {
+    className: 's-block s-block--rukn-promo',
+    height: 'clamp(170px, 24vw, 300px)',
+    placeholder: RESERVE_ONLY,
+  },
+  'rukn-offers': {
+    className: 's-block s-block--rukn-offers',
+    // per breakpoint, measured: `--rk2-offers-reserve` in `06-brand/rukn-home.scss`
+    height: 'var(--rk2-offers-reserve, 460px)',
+    placeholder: RESERVE_ONLY,
+  },
+  'rukn-promo-cards': {
+    className: 's-block s-block--rukn-promo-cards',
+    height: 'clamp(170px, 20vw, 260px)',
+    placeholder: RESERVE_ONLY,
+  },
+  // Usually empty (no store discount has an end date): reserve nothing, so it never leaves a gap.
+  'rukn-flash-discount': {
+    className: 's-block s-block--rukn-flash',
+    height: '0px',
+    placeholder: RESERVE_ONLY,
+  },
+  'rukn-search': {
+    className: 's-block s-block--rukn-search',
+    // the search field and the quick links row, as drawn (100px at every width);
+    // the optional wide delivery button only adds to it on desktop
+    height: '100px',
+    placeholder: RESERVE_ONLY,
+  },
+  'rukn-welcome': {
+    className: 's-block s-block--rukn-welcome',
+    height: 'clamp(820px, 100svh, 980px)',
+  },
+  // Luxury blocks: reserve roughly their loaded height so lazy placements don't jump.
+  'luxury-hero': {
+    className: 's-block s-block--luxury-hero',
+    height: 'clamp(560px, 62vw, 760px)',
+  },
+  'luxury-categories': {
+    className: 's-block s-block--luxury-categories',
+    height: 'clamp(320px, 34vw, 520px)',
+  },
+  'luxury-products': {
+    className: 's-block s-block--luxury-products',
+    height: 'clamp(460px, 40vw, 620px)',
+  },
+  'luxury-features': { className: 's-block s-block--luxury-features', height: '96px' },
+  'luxury-story': {
+    className: 's-block s-block--luxury-story',
+    height: 'clamp(560px, 48vw, 640px)',
+  },
+  'luxury-brands': { className: 's-block s-block--luxury-brands', height: '260px' },
   'featured-products': featuredProductsConfig,
   'featured-products-special-offer': featuredProductsConfig,
   'featured-products-special-product': featuredProductsConfig,

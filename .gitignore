@@ -10,3 +10,8 @@ coverage/
 tsconfig.tsbuildinfo
 .tanstack/
 app/routeTree.gen.ts
+
+# Local dev preview (engine dev editor state + its images). Seeded from preview/ by `pnpm preview:seed`.
+twilight.preview.json
+twilight.preview.backup.json
+twilight-preview-assets/

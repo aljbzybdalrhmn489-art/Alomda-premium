@@ -3,10 +3,12 @@ import type { ReactNode } from 'react';
 import { useRouterState } from '@tanstack/react-router';
 import { Link } from '@salla.sa/twilight-theme-engine/common';
 import { useTranslation } from '@salla.sa/twilight-theme-engine/i18n';
+import { useUser } from '@salla.sa/twilight-theme-engine/hooks/useUser';
 import { useMobileViewport } from '../../hooks/useMobileViewport';
 import { useNavHasContent } from '../../hooks/useNavHasContent';
 import {
   DashboardSquare01Icon,
+  DiscountTagIcon,
   HomeIcon,
   SearchIcon,
   ShoppingBagIcon,
@@ -32,6 +34,10 @@ interface MobileBottomBarProps {
   secondSheetOpen?: boolean;
   /** Close whichever one of those is open. */
   onCloseSecondSheet?: () => void;
+  /** `rukn`: royal-purple bar, gold active tab, every label shown (`mobile_bar_style` setting). */
+  variant?: 'classic' | 'rukn';
+  /** Show the store's offers page in place of the Search tab (`mobile_bar_offers_tab`). */
+  offersTab?: boolean;
 }
 
 type CartSummary = { count?: number | string | null };
@@ -64,7 +70,7 @@ function getCartSdk(): CartSdk | undefined {
    web components elsewhere on the page, so there is no ref or React state
    that reaches them. */
 
-type Tab = 'home' | 'categories' | 'search' | 'cart' | 'account';
+type Tab = 'home' | 'categories' | 'search' | 'offers' | 'cart' | 'account';
 
 const searchModal = (): Element | null => document.querySelector('salla-modal.s-search-modal');
 
@@ -117,7 +123,7 @@ function closeOverlays(
  * highlighted. Home lights only on the home page itself.
  */
 function activeTab(
-  state: { searchOpen: boolean; menuOpen: boolean; navOpen: boolean },
+  state: { searchOpen: boolean; menuOpen: boolean; navOpen: boolean; categoriesPage?: boolean },
   path: string
 ): Tab | null {
   if (state.searchOpen) return 'search';
@@ -125,6 +131,9 @@ function activeTab(
   if (state.navOpen) return 'categories';
   if (path === '/') return 'home';
   if (path === '/cart') return 'cart';
+  if (path === '/offers') return 'offers';
+  // The rukn bar's Categories tab is a page: the index and every category list.
+  if (state.categoriesPage && (path === '/categories' || /\/c\d+$/.test(path))) return 'categories';
   if (path === '/account' || path.startsWith('/account/')) return 'account';
   return null;
 }
@@ -325,8 +334,12 @@ export function MobileBottomBar({
   onAccountOpenChange,
   secondSheetOpen = false,
   onCloseSecondSheet,
+  variant = 'classic',
+  offersTab = false,
 }: MobileBottomBarProps) {
   const { t } = useTranslation();
+  const isRukn = variant === 'rukn';
+  const { isLoggedIn } = useUser();
   const cartCount = useCartCount();
   const isMobile = useMobileViewport();
   const navHasContent = useNavHasContent();
@@ -336,7 +349,7 @@ export function MobileBottomBar({
   const moreOpen = accountOpen || secondSheetOpen;
   const menuOpen = moreOpen || headerMenuOpen;
   const path = normalizePath(useRouterState({ select: (s) => s.location.pathname }));
-  const active = activeTab({ searchOpen, menuOpen, navOpen }, path);
+  const active = activeTab({ searchOpen, menuOpen, navOpen, categoriesPage: isRukn }, path);
 
   const openTab = (tab: Tab) =>
     closeOverlays(tab, onCloseNav, () => onAccountOpenChange?.(false), onCloseSecondSheet);
@@ -366,8 +379,12 @@ export function MobileBottomBar({
     home: t('common.titles.home', 'Home'),
     search: t('blocks.header.search', 'Search'),
     // opens the main menu drawer, so it's labelled "menu", not "categories"
-    categories: t('blocks.header.main_menu', 'Menu'),
+    // (the rukn bar links it to the categories page instead).
+    categories: isRukn
+      ? t('blocks.rukn.categories', 'Categories')
+      : t('blocks.header.main_menu', 'Menu'),
     cart: t('blocks.header.cart', 'Cart'),
+    offers: t('common.titles.offers', 'Offers'),
     // The sheet opens with the customer's own links (orders, wishlist, …).
     account: t('common.titles.my_account', 'My Account'),
   };
@@ -378,7 +395,10 @@ export function MobileBottomBar({
           bar. Styling: `04-components/mobile-bottom-bar.scss`. */}
       <div className="mobile-bottom-bar-scrim" aria-hidden="true" />
 
-      <nav className="mobile-bottom-bar" aria-label={t('blocks.header.main_menu', 'Menu')}>
+      <nav
+        className={`mobile-bottom-bar${isRukn ? ' mobile-bottom-bar--rukn' : ''}`}
+        aria-label={t('blocks.header.main_menu', 'Menu')}
+      >
         <div className="mobile-bottom-bar__inner">
           <BarLink
             to="/"
@@ -389,7 +409,17 @@ export function MobileBottomBar({
             onClick={() => openTab('home')}
           />
 
-          {navHasContent && (
+          {isRukn ? (
+            // Rukn: the store's categories page (`app/routes/categories.tsx`).
+            <BarLink
+              to="/categories"
+              label={labels.categories}
+              active={active === 'categories'}
+              icon={<DashboardSquare01Icon aria-hidden="true" />}
+              testId="mobile-bottom-bar-categories"
+              onClick={() => openTab('categories')}
+            />
+          ) : navHasContent && (
             <button
               type="button"
               className={`mobile-bottom-bar__item${active === 'categories' ? ' is-active' : ''}`}
@@ -404,18 +434,29 @@ export function MobileBottomBar({
             </button>
           )}
 
-          <button
-            type="button"
-            className={`mobile-bottom-bar__item${active === 'search' ? ' is-active' : ''}`}
-            aria-pressed={active === 'search'}
-            data-testid="mobile-bottom-bar-search"
-            onClick={handleSearch}
-          >
-            <span className="mobile-bottom-bar__icon">
-              <SearchIcon aria-hidden="true" />
-            </span>
-            <span className="mobile-bottom-bar__label">{labels.search}</span>
-          </button>
+          {offersTab ? (
+            <BarLink
+              to="/offers"
+              label={labels.offers}
+              active={active === 'offers'}
+              icon={<DiscountTagIcon aria-hidden="true" />}
+              testId="mobile-bottom-bar-offers"
+              onClick={() => openTab('offers')}
+            />
+          ) : (
+            <button
+              type="button"
+              className={`mobile-bottom-bar__item${active === 'search' ? ' is-active' : ''}`}
+              aria-pressed={active === 'search'}
+              data-testid="mobile-bottom-bar-search"
+              onClick={handleSearch}
+            >
+              <span className="mobile-bottom-bar__icon">
+                <SearchIcon aria-hidden="true" />
+              </span>
+              <span className="mobile-bottom-bar__label">{labels.search}</span>
+            </button>
+          )}
 
           <Link
             to="/cart"
@@ -441,19 +482,48 @@ export function MobileBottomBar({
             <span className="mobile-bottom-bar__label">{labels.cart}</span>
           </Link>
 
-          <button
-            type="button"
-            className={`mobile-bottom-bar__item${active === 'account' ? ' is-active' : ''}`}
-            aria-haspopup="dialog"
-            aria-expanded={moreOpen}
-            data-testid="mobile-bottom-bar-account"
-            onClick={handleAccount}
-          >
-            <span className="mobile-bottom-bar__icon">
-              <UserIcon aria-hidden="true" />
-            </span>
-            <span className="mobile-bottom-bar__label">{labels.account}</span>
-          </button>
+          {isRukn && isLoggedIn ? (
+            // Rukn: the "My account" page (`app/routes/account.home.tsx`).
+            <BarLink
+              to="/account/home"
+              label={labels.account}
+              active={active === 'account'}
+              icon={<UserIcon aria-hidden="true" />}
+              testId="mobile-bottom-bar-account"
+              onClick={() => openTab('account')}
+            />
+          ) : isRukn ? (
+            // Rukn, a guest: Salla's own login.
+            <button
+              type="button"
+              className={`mobile-bottom-bar__item${active === 'account' ? ' is-active' : ''}`}
+              aria-haspopup="dialog"
+              data-testid="mobile-bottom-bar-account"
+              onClick={() => {
+                openTab('account');
+                window.salla?.event?.dispatch('login::open');
+              }}
+            >
+              <span className="mobile-bottom-bar__icon">
+                <UserIcon aria-hidden="true" />
+              </span>
+              <span className="mobile-bottom-bar__label">{labels.account}</span>
+            </button>
+          ) : (
+            <button
+              type="button"
+              className={`mobile-bottom-bar__item${active === 'account' ? ' is-active' : ''}`}
+              aria-haspopup="dialog"
+              aria-expanded={moreOpen}
+              data-testid="mobile-bottom-bar-account"
+              onClick={handleAccount}
+            >
+              <span className="mobile-bottom-bar__icon">
+                <UserIcon aria-hidden="true" />
+              </span>
+              <span className="mobile-bottom-bar__label">{labels.account}</span>
+            </button>
+          )}
         </div>
       </nav>
     </>
