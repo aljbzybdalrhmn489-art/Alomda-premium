@@ -12,3 +12,6 @@ export const CATEGORIES_ROUTE_ID = '/{-$locale}/categories';
 
 // Same path string as `createFileRoute(...)` in `app/routes/cart.tsx`.
 export const CART_ROUTE_ID = '/{-$locale}/cart';
+
+// Same path string as `createFileRoute(...)` in `app/routes/brands.tsx`.
+export const BRANDS_ROUTE_ID = '/{-$locale}/brands';

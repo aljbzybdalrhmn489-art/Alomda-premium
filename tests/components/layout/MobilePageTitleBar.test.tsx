@@ -82,6 +82,30 @@ describe('MobilePageTitleBar', () => {
     expect(container.querySelector('.mobile-page-title')).toBeNull();
   });
 
+  it("keeps the bar on the Rukn brands page, its title as plain text: the page's own <h1> names it", () => {
+    state.settings = { header_style: 'rukn' };
+    state.routeIds = ['/{-$locale}/brands'];
+    state.title = 'Brands';
+    const { container } = render(<MobilePageTitleBar />);
+    const title = container.querySelector('.mobile-page-title__text');
+    expect(title?.textContent).toBe('Brands');
+    expect(title?.tagName).toBe('P');
+    expect(container.querySelector('h1')).toBeNull();
+    expect(container.querySelector('.mobile-page-title__back')).not.toBeNull();
+  });
+
+  it('keeps the <h1> on the brands page with the classic header, and on other Rukn pages', () => {
+    state.routeIds = ['/{-$locale}/brands'];
+    state.title = 'Brands';
+    expect(render(<MobilePageTitleBar />).container.querySelector('h1.mobile-page-title__text')?.textContent).toBe('Brands');
+
+    state.settings = { header_style: 'rukn' };
+    for (const routeId of ['/{-$locale}/search', '/{-$locale}/products', '/{-$locale}/wishlist']) {
+      state.routeIds = [routeId];
+      expect(render(<MobilePageTitleBar />).container.querySelector('h1.mobile-page-title__text')).not.toBeNull();
+    }
+  });
+
   it('keeps the title bar on the cart with the classic header', () => {
     state.settings = { header_style: 'classic' };
     state.routeIds = ['/{-$locale}/cart'];

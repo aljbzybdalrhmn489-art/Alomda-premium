@@ -3,7 +3,7 @@ import { useRouterState } from '@tanstack/react-router';
 import { useTranslation } from '@salla.sa/twilight-theme-engine/i18n';
 import { ArrowRightIcon } from '../icons';
 import { useIsCartRoute, useIsRuknBandRoute, useRuknChrome } from '../../hooks/useRuknChrome';
-import { HOME_ROUTE_ID, PRODUCT_ROUTE_ID } from '../../lib/routeIds';
+import { BRANDS_ROUTE_ID, HOME_ROUTE_ID, PRODUCT_ROUTE_ID } from '../../lib/routeIds';
 
 type MaybePage = { page?: { title?: string } };
 type Match = { routeId: string; loaderData?: unknown };
@@ -64,7 +64,14 @@ export function MobilePageTitleBar() {
   // So does the cart, with its own header (`CartHeader`).
   const onBandRoute = useIsRuknBandRoute();
   const onCart = useIsCartRoute();
-  const ruknBand = useRuknChrome().header && (onBandRoute || onCart);
+  const ruknHeader = useRuknChrome().header;
+  const ruknBand = ruknHeader && (onBandRoute || onCart);
+  // Rukn brands page: it names itself with its own `<h1>` (`RuknBrandsPage`),
+  // so here the bar keeps its back button and title, as plain text: one `<h1>`.
+  const onBrands = useRouterState({
+    select: (state) => state.matches.some((m) => m.routeId === BRANDS_ROUTE_ID),
+  });
+  const TitleTag = ruknHeader && onBrands ? 'p' : 'h1';
 
   useEffect(() => {
     setDocTitle(routeTitle ? '' : cleanDocumentTitle());
@@ -88,7 +95,7 @@ export function MobilePageTitleBar() {
       >
         <ArrowRightIcon aria-hidden="true" />
       </button>
-      <h1 className="mobile-page-title__text">{title}</h1>
+      <TitleTag className="mobile-page-title__text">{title}</TitleTag>
     </div>
   );
 }
