@@ -15,3 +15,6 @@ app/routeTree.gen.ts
 twilight.preview.json
 twilight.preview.backup.json
 twilight-preview-assets/
+# Local preview seed: its script, layouts and photos (Unsplash + the merchant's reference
+# design). Dev only; kept out of the theme repository that Salla builds from.
+preview/
