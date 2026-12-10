@@ -67,6 +67,23 @@ export const ArrowLeftIcon = (props: SVGProps<SVGSVGElement>) => (
   </svg>
 );
 
+/** Media "pause" (two bars). Not mirrored in RTL, like any media control. */
+export const PauseIcon = (props: SVGProps<SVGSVGElement>) => (
+  <svg {...base} {...props}>
+    <path d="M8.5 5.5V18.5M15.5 5.5V18.5" {...stroke} strokeWidth={2} />
+  </svg>
+);
+
+/** Media "play" (a triangle pointing right). Not mirrored in RTL, like any media control. */
+export const PlayIcon = (props: SVGProps<SVGSVGElement>) => (
+  <svg {...base} {...props}>
+    <path
+      d="M7.5 5.9C7.5 4.97 8.51 4.4 9.31 4.88L18.6 10.47C19.37 10.93 19.37 12.07 18.6 12.53L9.31 18.12C8.51 18.6 7.5 18.03 7.5 17.1V5.9Z"
+      {...stroke}
+    />
+  </svg>
+);
+
 export const StarIcon = (props: SVGProps<SVGSVGElement>) => (
   <svg {...base} {...props}>
     <path

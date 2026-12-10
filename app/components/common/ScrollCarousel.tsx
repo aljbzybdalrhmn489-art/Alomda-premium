@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import type { ReactNode } from 'react';
+import type { MouseEvent, ReactNode, TouchEvent, WheelEvent } from 'react';
 import { useTranslation } from '@salla.sa/twilight-theme-engine/i18n';
-import { ArrowLeftIcon, ArrowRightIcon } from '../icons';
+import { ArrowLeftIcon, ArrowRightIcon, PauseIcon, PlayIcon } from '../icons';
 import { useDragScroll } from '../../hooks/useDragScroll';
 import { useMotionAllowed } from '../../hooks/useMotionAllowed';
 import { forwardSign } from '../../lib/scrollDirection';
@@ -15,9 +15,19 @@ export interface ScrollCarouselProps {
   heading?: ReactNode;
   prevLabel: string;
   nextLabel: string;
-  /** Scroll forward one slide on a timer, back to the start at the end. Off by default. */
+  /**
+   * Scroll forward one slide on a timer, back to the start at the end. Off by
+   * default. Waits while the row is hovered or focused, stops for good once
+   * the visitor moves it themselves (an arrow, a dot, a sideways swipe, mouse
+   * drag or wheel), and comes with a pause / play button. A tap or click on a
+   * slide, or scrolling the page up and down over the row, does not stop it.
+   * Never runs with reduced motion.
+   */
   autoPlay?: boolean;
 }
+
+/** How far (px) a finger has to travel, mostly sideways, before it counts as a swipe of the row. */
+const SWIPE_THRESHOLD = 10;
 
 /** One slide and the gap after it. */
 function slideStep(el: HTMLElement) {
@@ -119,21 +129,69 @@ export function ScrollCarousel({
     el.scrollBy({ left: dir * forwardSign(el) * distance, behavior: 'smooth' });
   };
 
-  // Autoplay waits while the visitor hovers, focuses or has just touched the row.
+  // Autoplay waits while the visitor hovers over or focuses the row, and stops
+  // for good (`stopped`) once they move it themselves or press pause.
   const hovered = useRef(false);
   const focused = useRef(false);
-  const touchedAt = useRef(0);
+  const [stopped, setStopped] = useState(false);
 
   // Follows the setting live: switching reduced motion on mid-visit stops the timer.
   const motionAllowed = useMotionAllowed();
-  const playing = autoPlay && motionAllowed;
+  const playing = autoPlay && motionAllowed && !stopped;
+  // The pause / play button: only where there is motion to control.
+  const showMotionToggle = autoPlay && motionAllowed && !!rail && !rail.fits;
+
+  /** The visitor moved the row themselves: autoplay stays off from now on. */
+  const takeOver = () => {
+    if (autoPlay) setStopped(true);
+  };
+
+  // A mouse / pen drag of the row (`useDragScroll` reports it only past its
+  // threshold, so a plain click on a slide is not one).
+  useEffect(() => {
+    if (autoPlay && dragging) setStopped(true);
+  }, [autoPlay, dragging]);
+
+  // A finger on the row: undecided until it travels SWIPE_THRESHOLD px, then a
+  // sideways swipe stops autoplay and a vertical one (scrolling the page) never does.
+  const touch = useRef<{ x: number; y: number; decided: boolean } | null>(null);
+  const swipeWatch = autoPlay && {
+    onTouchStart: (event: TouchEvent) => {
+      const point = event.touches[0];
+      touch.current = point ? { x: point.clientX, y: point.clientY, decided: false } : null;
+    },
+    onTouchMove: (event: TouchEvent) => {
+      const start = touch.current;
+      const point = event.touches[0];
+      if (!start || start.decided || !point) return;
+      const dx = Math.abs(point.clientX - start.x);
+      const dy = Math.abs(point.clientY - start.y);
+      if (Math.max(dx, dy) < SWIPE_THRESHOLD) return;
+      start.decided = true;
+      if (dx > dy) takeOver();
+    },
+    onTouchEnd: () => {
+      touch.current = null;
+    },
+    onTouchCancel: () => {
+      touch.current = null;
+    },
+    // A trackpad or shift + wheel moving the row sideways; a vertical wheel scrolls the page.
+    onWheel: (event: WheelEvent) => {
+      if (Math.abs(event.deltaX) > Math.abs(event.deltaY)) takeOver();
+    },
+  };
+
+  /** A dot pressed (by pointer or keyboard): the dots' own buttons, nothing else on that line. */
+  const onDotClick = (event: MouseEvent) => {
+    if (event.target instanceof Element && event.target.closest('.carousel-dots__dot')) takeOver();
+  };
 
   useEffect(() => {
     if (!playing) return;
     const timer = window.setInterval(() => {
       const el = track.current;
       if (!el || document.hidden || hovered.current || focused.current) return;
-      if (Date.now() - touchedAt.current < AUTO_PLAY_INTERVAL_MS * 2) return;
       const max = el.scrollWidth - el.clientWidth;
       if (max <= 0) return;
       if (Math.abs(el.scrollLeft) >= max - 2) {
@@ -145,8 +203,25 @@ export function ScrollCarousel({
     return () => window.clearInterval(timer);
   }, [playing]);
 
+  const motionToggle = (where: 'nav' | 'dots') =>
+    showMotionToggle && (
+      <button
+        type="button"
+        className={`scroll-carousel__motion scroll-carousel__motion--${where}`}
+        aria-label={
+          stopped
+            ? t('blocks.home.autoplay_play', 'Play slideshow')
+            : t('blocks.home.autoplay_pause', 'Pause slideshow')
+        }
+        onClick={() => setStopped(!stopped)}
+      >
+        {stopped ? <PlayIcon aria-hidden="true" /> : <PauseIcon aria-hidden="true" />}
+      </button>
+    );
+
   const nav = !rail?.fits && (
     <div className={`scroll-carousel__nav${rail ? '' : ' invisible'}`}>
+      {motionToggle('nav')}
       {rail && (
         <span className="scroll-carousel__count">
           {rail.first === rail.last ? rail.first : `${rail.first}–${rail.last}`}{' '}
@@ -157,7 +232,10 @@ export function ScrollCarousel({
         type="button"
         aria-label={prevLabel}
         disabled={rail?.atStart ?? true}
-        onClick={() => page(-1)}
+        onClick={() => {
+          takeOver();
+          page(-1);
+        }}
       >
         <ArrowRightIcon aria-hidden="true" />
       </button>
@@ -165,7 +243,10 @@ export function ScrollCarousel({
         type="button"
         aria-label={nextLabel}
         disabled={rail?.atEnd ?? false}
-        onClick={() => page(1)}
+        onClick={() => {
+          takeOver();
+          page(1);
+        }}
       >
         <ArrowLeftIcon aria-hidden="true" />
       </button>
@@ -188,9 +269,6 @@ export function ScrollCarousel({
         onBlur: () => {
           focused.current = false;
         },
-        onPointerDown: () => {
-          touchedAt.current = Date.now();
-        },
       })}
     >
       {heading && (
@@ -207,11 +285,20 @@ export function ScrollCarousel({
           .join(' ')}
         onScroll={sync}
         {...drag}
+        {...swipeWatch}
       >
         {children}
       </div>
 
-      <CarouselDots track={track} visible={rail?.visible ?? 1} progress={rail?.progress ?? 0} />
+      {showMotionToggle && rail ? (
+        // Phones: the arrows are hidden there, so the button sits on the dots' line.
+        <div className="scroll-carousel__dots-bar" onClickCapture={onDotClick}>
+          <CarouselDots track={track} visible={rail.visible} progress={rail.progress} />
+          {motionToggle('dots')}
+        </div>
+      ) : (
+        <CarouselDots track={track} visible={rail?.visible ?? 1} progress={rail?.progress ?? 0} />
+      )}
 
       {!heading && nav && <div className="scroll-carousel__foot">{nav}</div>}
     </div>

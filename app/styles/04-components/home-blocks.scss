@@ -1392,6 +1392,34 @@ salla-reviews .s-slider-container:not(.swiper-initialized) {
   &__count {
     @apply me-2 whitespace-nowrap text-sm text-gray-500 tabular-nums;
   }
+
+  /* Pause / play for an autoplaying row (`autoPlay`). From `md` it is the first
+     button of the arrows bar (same shape as the arrows, above); on phones, where
+     that bar is hidden, a small button on the dots' line. Media icons are not
+     mirrored in RTL. */
+  &__nav &__motion svg {
+    @apply ltr:scale-x-100;
+  }
+
+  &__dots-bar {
+    @apply mt-3 flex items-center justify-center gap-2 md:hidden;
+
+    .carousel-dots {
+      @apply mt-0;
+    }
+  }
+
+  &__motion--dots {
+    @apply inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-gray-300 text-gray-700;
+
+    &:focus-visible {
+      @apply outline outline-2 outline-offset-2 outline-primary;
+    }
+
+    svg {
+      @apply h-3.5 w-3.5;
+    }
+  }
 }
 
 /*

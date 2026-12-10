@@ -70,6 +70,8 @@
   "blocks.home.reviews_next": "التالي",
   "blocks.home.slider_page": "الشريحة",
   "blocks.home.count_of": "من",
+  "blocks.home.autoplay_pause": "إيقاف الحركة التلقائية",
+  "blocks.home.autoplay_play": "تشغيل الحركة التلقائية",
   "blocks.home.discover_now": "اكتشف الآن",
   "blocks.catalog.hide_filters": "اخفاء التصفية",
   "blocks.catalog.show_filters": "اظهار التصفية",
