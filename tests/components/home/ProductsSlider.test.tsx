@@ -195,4 +195,111 @@ describe('ProductsSlider', () => {
     await waitFor(() => expect(getAllByTestId('product-card').length).toBe(3));
     expect(queryByLabelText('Next')).toBeNull();
   });
+
+  describe('repeated products', () => {
+    it('shows a product the API repeats once, where it first appears', async () => {
+      listMock.mockResolvedValue({
+        items: [
+          { id: 2, name: 'P2' },
+          { id: 1, name: 'P1' },
+          { id: 2, name: 'P2 again' },
+          { id: 3, name: 'P3' },
+          { id: 1, name: 'P1 again' },
+        ],
+      });
+      const { getAllByTestId } = renderWithClient(
+        <ProductsSlider data={{ products: { source: 'latest' } }} />
+      );
+      await waitFor(() =>
+        expect(getAllByTestId('product-card').map((c) => c.textContent)).toEqual(['P2', 'P1', 'P3'])
+      );
+    });
+
+    it('fills the limit with distinct products, not with repeats', async () => {
+      listMock.mockResolvedValue({
+        items: [1, 1, 2, 2, 3, 4, 5].map((id) => ({ id, name: `P${id}` })),
+      });
+      const { getAllByTestId } = renderWithClient(
+        <ProductsSlider data={{ products: { source: 'latest' }, limit: 4 }} />
+      );
+      await waitFor(() =>
+        expect(getAllByTestId('product-card').map((c) => c.textContent)).toEqual([
+          'P1',
+          'P2',
+          'P3',
+          'P4',
+        ])
+      );
+    });
+
+    it('reports the distinct count to onResolve', async () => {
+      listMock.mockResolvedValue({ items: [{ id: 1 }, { id: 1 }, { id: 2 }] });
+      const onResolve = vi.fn();
+      renderWithClient(
+        <ProductsSlider data={{ products: { source: 'latest' } }} onResolve={onResolve} />
+      );
+      await waitFor(() => expect(onResolve).toHaveBeenCalledWith(2));
+    });
+
+    it('still leaves out excluded products after removing repeats', async () => {
+      listMock.mockResolvedValue({
+        items: [1, 2, 2, 3].map((id) => ({ id, name: `P${id}` })),
+      });
+      const { getAllByTestId } = renderWithClient(
+        <ProductsSlider data={{ products: { source: 'latest' } }} exclude={[2]} />
+      );
+      await waitFor(() =>
+        expect(getAllByTestId('product-card').map((c) => c.textContent)).toEqual(['P1', 'P3'])
+      );
+    });
+  });
+
+  describe('grid', () => {
+    const grid = { mobile: 2, desktop: 4 };
+
+    async function renderGrid(count: number) {
+      listMock.mockResolvedValue({
+        items: Array.from({ length: count }, (_, i) => ({ id: i + 1, name: `P${i + 1}` })),
+      });
+      const view = renderWithClient(
+        <ProductsSlider data={{ products: { source: 'latest' } }} grid={grid} />
+      );
+      await waitFor(() => expect(view.getAllByTestId('product-card')).toHaveLength(count));
+      return view.container.querySelector<HTMLElement>('.s-products-grid')!;
+    }
+
+    it('renders a grid instead of the scroll row, with the column settings', async () => {
+      const el = await renderGrid(8);
+      expect(el).toBeTruthy();
+      expect(el.closest('.scroll-carousel')).toBeNull();
+      expect(el.style.getPropertyValue('--grid-cols-mobile')).toBe('2');
+      expect(el.style.getPropertyValue('--grid-cols-desktop')).toBe('4');
+    });
+
+    it.each([1, 3, 8, 40])('passes the product count (%i) for a short row to adapt to', async (n) => {
+      const el = await renderGrid(n);
+      expect(el.style.getPropertyValue('--grid-count')).toBe(String(n));
+      expect(el.querySelectorAll('.s-products-carousel__slide')).toHaveLength(n);
+    });
+
+    it('counts distinct products only', async () => {
+      listMock.mockResolvedValue({ items: [{ id: 1 }, { id: 1 }, { id: 2 }] });
+      const { container, getAllByTestId } = renderWithClient(
+        <ProductsSlider data={{ products: { source: 'latest' } }} grid={grid} />
+      );
+      await waitFor(() => expect(getAllByTestId('product-card')).toHaveLength(2));
+      expect(
+        container.querySelector<HTMLElement>('.s-products-grid')!.style.getPropertyValue('--grid-count')
+      ).toBe('2');
+    });
+
+    it('removes the block when the grid source resolves empty', async () => {
+      listMock.mockResolvedValue({ items: [] });
+      const { container } = renderWithClient(
+        <ProductsSlider data={{ products: { source: 'latest' } }} grid={grid} />
+      );
+      await waitFor(() => expect(listMock).toHaveBeenCalled());
+      await waitFor(() => expect(container.innerHTML).toBe(''));
+    });
+  });
 });

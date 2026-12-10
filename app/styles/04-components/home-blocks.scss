@@ -1729,23 +1729,43 @@ salla-reviews .s-slider-container:not(.swiper-initialized) {
 }
 
 /* `ProductsSlider` with `grid`: N columns on phones / desktops (block settings),
-   instead of the scroll row. Columns come in as custom properties. */
+   instead of the scroll row. Columns come in as custom properties.
+   `--cols` is the row's column count at this width: the block setting, capped
+   so cards never get too narrow (2 on very small phones, 3 on tablets, 4 on
+   small laptops). Each track is one `--cols`-th of the row, so a short list
+   (`--grid-count` products, fewer than `--cols`) keeps full-row card widths and
+   sits centred instead of leaving empty cells at the end. */
 .s-products-grid {
+  --cols: var(--grid-cols-mobile, 2);
+  --gap: 0.75rem;
+
   display: grid;
-  grid-template-columns: repeat(var(--grid-cols-mobile, 2), minmax(0, 1fr));
-  gap: 0.75rem;
+  grid-template-columns: repeat(
+    min(var(--cols), var(--grid-count, var(--cols))),
+    minmax(0, calc((100% - (var(--cols) - 1) * var(--gap)) / var(--cols)))
+  );
+  justify-content: center;
+  gap: var(--gap);
 
   .s-products-carousel__slide {
     position: relative;
     min-width: 0;
   }
 
+  @media (max-width: 359px) {
+    --cols: min(var(--grid-cols-mobile, 2), 2);
+  }
+
   @media (min-width: 768px) {
-    grid-template-columns: repeat(min(var(--grid-cols-desktop, 4), 3), minmax(0, 1fr));
-    gap: 1.25rem;
+    --cols: min(var(--grid-cols-desktop, 4), 3);
+    --gap: 1.25rem;
   }
 
   @media (min-width: 1024px) {
-    grid-template-columns: repeat(var(--grid-cols-desktop, 4), minmax(0, 1fr));
+    --cols: min(var(--grid-cols-desktop, 4), 4);
+  }
+
+  @media (min-width: 1280px) {
+    --cols: var(--grid-cols-desktop, 4);
   }
 }

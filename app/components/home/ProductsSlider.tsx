@@ -9,6 +9,7 @@ import { ProductCard } from '../product';
 import { DiscountBadge } from '../product/DiscountBadge';
 import { blockLimit } from '../../lib/blockLimit';
 import { showsDisplayAll } from '../../lib/displayAll';
+import { uniqueById } from '../../lib/uniqueById';
 
 export interface ProductsSliderProps {
   data: {
@@ -96,10 +97,13 @@ export function ProductsSlider({
     }),
     enabled: !!source,
   });
-  // Some sources return a full page whatever `perPage` asks for.
-  const items = result?.items
-    ?.filter((item) => !exclude?.includes(Number(item.id)))
-    .slice(0, limit);
+  // A product the API repeats shows once, where it first appears. Some sources
+  // return a full page whatever `perPage` asks for.
+  const items =
+    result?.items &&
+    uniqueById(result.items)
+      .filter((item) => !exclude?.includes(Number(item.id)))
+      .slice(0, limit);
 
   // Keep `onResolve` out of this effect's deps — an inline callback would
   // otherwise re-fire on every parent render.
@@ -153,8 +157,14 @@ export function ProductsSlider({
       <ProductCard product={item} layout="vertical" />
     </div>
   ));
+  // `--grid-count`: fewer products than columns keep the card width of a full
+  // row and sit centred, instead of leaving empty cells at the end.
   const gridStyle = grid
-    ? ({ '--grid-cols-mobile': grid.mobile, '--grid-cols-desktop': grid.desktop } as CSSProperties)
+    ? ({
+        '--grid-cols-mobile': grid.mobile,
+        '--grid-cols-desktop': grid.desktop,
+        '--grid-count': Math.max(1, items?.length ?? 0),
+      } as CSSProperties)
     : undefined;
 
   let body: ReactNode;
