@@ -49,7 +49,7 @@ describe('CustomTestimonials', () => {
     const cards = container.querySelectorAll('.testimonial-card');
     const stars = cards[1].querySelector('.testimonial-card__stars') as HTMLElement;
     expect(stars.getAttribute('role')).toBe('img');
-    expect(stars.getAttribute('aria-label')).toBe('4 of 5');
+    expect(stars.getAttribute('aria-label')).toBe('Rating 4 of 5');
     expect(stars.querySelectorAll('svg')).toHaveLength(5);
     expect(stars.querySelectorAll('svg.is-on')).toHaveLength(4);
   });

@@ -1260,28 +1260,60 @@ salla-reviews .s-slider-container:not(.swiper-initialized) {
   &__desc {
     @apply mt-1 text-sm text-gray-500;
   }
+
+  /* Cards keep their own height, so "Read more" opens one card and leaves its
+     neighbours as they are (equal heights come from the card itself, below). */
+  .scroll-carousel__track {
+    align-items: flex-start;
+    /* Room for the cards' shadow, which the scroll box would otherwise clip;
+       the negative margin gives the extra space back to the layout. */
+    padding-block: 0.5rem 2rem;
+    margin-block: -0.5rem -1.25rem;
+  }
 }
 
-/* Three whole cards on desktop, and any fewer share the row between them. */
+/*
+  Review card (TestimonialsCarousel.tsx). One and a peek on phones, two on
+  tablets, three on desktop; a short row sits centred instead of stretching.
+  Every card is the same height: a fixed head line, the review clamped to
+  `--review-lines` lines (and never shorter than that), a reserved line for
+  "Read more", and the person at the bottom. An expanded card grows alone.
+*/
 .testimonial-card {
-  @apply m-0 flex flex-col gap-4 rounded-2xl border border-gray-100 bg-white p-5 lg:p-7;
-  flex: 1 0 calc(100% - 2.5rem);
+  --review-lines: 6;
+  --review-leading: 1.75rem;
+
+  @apply m-0 flex flex-col rounded-2xl border border-gray-200/70 bg-white p-5 lg:p-7;
+  flex: 0 0 85%;
+  max-width: 26rem;
   scroll-snap-align: start;
+  box-shadow: 0 1px 2px rgb(15 23 42 / 4%), 0 8px 24px -16px rgb(15 23 42 / 18%);
+
+  /* Centre a row shorter than the track; with overflow these margins are 0. */
+  &:first-child {
+    margin-inline-start: auto;
+  }
+
+  &:last-child {
+    margin-inline-end: auto;
+  }
 
   @media (min-width: 640px) {
     flex-basis: calc((100% - 1rem) / 2);
   }
 
   @media (min-width: 1024px) {
+    --review-lines: 5;
     flex-basis: calc((100% - 3rem) / 3);
   }
 
   &__head {
     @apply flex items-center justify-between gap-3;
+    min-height: 1.5rem;
   }
 
   &__quote {
-    @apply h-5 w-auto shrink-0 text-primary lg:h-6;
+    @apply ms-auto h-5 w-auto shrink-0 text-primary opacity-20 lg:h-6;
   }
 
   &__stars {
@@ -1297,7 +1329,46 @@ salla-reviews .s-slider-container:not(.swiper-initialized) {
   }
 
   &__text {
-    @apply m-0 flex-1 text-base leading-7 text-gray-800 line-clamp-5;
+    @apply m-0 mt-4 text-base text-gray-800;
+    line-height: var(--review-leading);
+    min-height: calc(var(--review-lines) * var(--review-leading));
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: var(--review-lines);
+    line-clamp: var(--review-lines);
+    overflow: hidden;
+    overflow-wrap: anywhere;
+    white-space: pre-line;
+
+    /* The last clamped line fades out under "Read more". */
+    &.is-clamped {
+      mask-image: linear-gradient(to bottom, #000 calc(100% - var(--review-leading)), transparent);
+    }
+  }
+
+  &.is-expanded &__text {
+    display: block;
+    -webkit-line-clamp: unset;
+    line-clamp: none;
+    overflow: visible;
+  }
+
+  &__more-row {
+    @apply mt-1 flex;
+    min-height: 1.75rem;
+  }
+
+  &__more {
+    @apply rounded text-sm font-semibold text-primary underline-offset-4 hover:underline;
+
+    &:focus-visible {
+      @apply outline outline-2 outline-offset-2 outline-primary;
+    }
+  }
+
+  &__foot {
+    @apply mt-4 border-t border-gray-100 pt-4;
+    min-height: calc(3rem + 1px + 1rem);
   }
 
   &__person {
@@ -1309,10 +1380,10 @@ salla-reviews .s-slider-container:not(.swiper-initialized) {
   }
 
   &__avatar {
-    @apply h-11 w-11 shrink-0 rounded-full bg-gray-100 object-cover;
+    @apply h-12 w-12 shrink-0 rounded-full bg-gray-100 object-cover;
 
     &.is-initial {
-      @apply inline-flex items-center justify-center font-bold text-primary;
+      @apply inline-flex items-center justify-center text-base font-bold text-primary;
     }
   }
 }

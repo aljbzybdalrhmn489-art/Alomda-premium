@@ -1216,3 +1216,70 @@
     --rk2-offers-reserve: 640px;
   }
 }
+
+/* ---------- Customer reviews (Rukn look) ----------
+   `custom-testimonials` (TestimonialsCarousel.tsx) inside the Rukn layout
+   (`.theme-rukn`): ivory band, royal ink, gold stars and quote, the brand's
+   card shadow and radius. Layout and sizes come from
+   `04-components/home-blocks.scss`; only the look changes here. */
+.theme-rukn {
+  .s-block--custom-testimonials {
+    background: var(--rk2-ivory);
+  }
+
+  .s-testimonials__title {
+    font-family: var(--rk2-font);
+    color: var(--rk2-ink);
+  }
+
+  .s-testimonials__desc {
+    color: var(--rk2-muted);
+  }
+
+  .testimonial-card {
+    border-color: var(--rk2-line);
+    border-radius: var(--rk2-radius);
+    box-shadow: var(--rk2-card-shadow);
+
+    &__quote {
+      color: var(--rk2-gold);
+      opacity: 0.45;
+    }
+
+    &__stars svg.is-on {
+      color: var(--rk2-gold);
+    }
+
+    &__text {
+      color: var(--rk2-ink-soft);
+    }
+
+    &__more {
+      color: var(--rk2-royal);
+
+      &:focus-visible {
+        outline-color: var(--rk2-gold-deep);
+      }
+    }
+
+    &__foot {
+      border-top-color: var(--rk2-line);
+    }
+
+    &__name {
+      font-family: var(--rk2-font);
+      color: var(--rk2-ink);
+    }
+
+    &__avatar {
+      box-shadow:
+        0 0 0 2px #fff,
+        0 0 0 3px var(--rk2-gold-light);
+
+      &.is-initial {
+        background: var(--rk2-blush);
+        color: var(--rk2-royal);
+      }
+    }
+  }
+}
