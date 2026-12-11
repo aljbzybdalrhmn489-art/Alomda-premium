@@ -372,6 +372,34 @@
       "format": "line"
     },
     {
+      "type": "static",
+      "format": "title",
+      "id": "static-label-splash",
+      "value": "شاشة الافتتاح (مظهر ركن روائع الخليج)",
+      "variant": "h6"
+    },
+    {
+      "type": "boolean",
+      "icon": "sicon-toggle-off",
+      "id": "rukn_splash",
+      "label": "عرض شاشة الافتتاح عند أول دخول",
+      "description": "تظهر مرة واحدة في كل زيارة عند فتح المتجر قرابة ثانيتين، ثم تنتقل تلقائياً إلى المتجر، وتُغلق فوراً عند أول لمسة أو تمرير. لا تمنع التصفح، ولا تظهر داخل تطبيق الجوال، ولا تعمل إلا بعد رفع صورتها أدناه.",
+      "format": "switch",
+      "required": false,
+      "value": true,
+      "selected": true
+    },
+    {
+      "type": "string",
+      "icon": "sicon-image",
+      "id": "rukn_splash_image",
+      "label": "صورة شاشة الافتتاح",
+      "description": "تُعرض كاملة دون قص أو تمديد. يُفضّل صورة طولية عالية الجودة (مثل 1080×1920). على الشاشات العريضة تُملأ الجانبان بنسخة ضبابية من الصورة نفسها.",
+      "format": "image",
+      "required": false,
+      "value": null
+    },
+    {
       "id": "squar_photo_bg_image_size",
       "type": "items",
       "format": "dropdown-list",

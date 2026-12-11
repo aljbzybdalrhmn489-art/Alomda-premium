@@ -1,0 +1,256 @@
+/* =========================================================================
+   Rukn opening screen (`components/layout/RuknSplash.tsx`): the merchant's
+   artwork (`rukn_splash_image`), shown whole.
+   Inlined in the server HTML with the element (`?inline`), so it is styled in
+   the very first paint on every page; the theme's full sheet comes later on
+   home and product.
+
+   - The artwork is never cropped or stretched (`contain`). Where the screen's
+     shape differs from it (a computer, a tall phone), a soft, blurred copy of
+     the same artwork fills the sides, so no colour is invented.
+   - Lazy images: a visit that skips the splash (`.rk-splash-off`,
+     `display: none`) never downloads it. `decoding="sync"` paints it in the
+     same frame it is ready.
+   - Until the artwork is ready, the cover is the artwork's own deep purple.
+     The boot script downloads it at high priority, skips the splash at once
+     if it fails, and fades it away if it is not ready in time.
+   - Motion: the artwork fades in with a very slight settle; a warm gold glow
+     breathes and one light sweep passes. Both are light only, over the
+     artwork: the logo and text are never moved or reshaped.
+
+   Timing matches `SPLASH_TIMING` in `lib/splash.ts`, in ms from the frame
+   that paints the artwork (`.rk-splash-live`, set by the boot script once it
+   is downloaded; counting from parsing would let a busy page use
+   the showing up unseen, and differ from one device to another): it fades
+   in from 100, fades out at 1400 and is gone at 1800, the same on any device
+   and however soon the store is ready (reduced motion: still, gone at 1200).
+   The artwork must be downloaded 1000 after it was requested, or the
+   splash fades away. Should its paint never be reported, slower timings
+   from parsing still end it (gone at 3400).
+   It never takes a click: taps and scrolling reach the page, and the first
+   one fades it at once (`.rk-splash-dismiss`).
+   ========================================================================= */
+
+.rk-splash-off .rk-splash {
+  display: none !important;
+}
+
+.rk-splash {
+  --rk-splash-ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+
+  position: fixed;
+  inset: 0;
+  z-index: 2147483000;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+  contain: strict;
+  /* The artwork's own deep purple, under it while it loads. */
+  background: #24112f;
+  /* Opacity and visibility in separate animations, so Chrome runs the fade on
+     the compositor: on time even while the page is busy loading. */
+  will-change: opacity;
+  animation:
+    rk-splash-late-out 0.4s ease 3s forwards,
+    rk-splash-late-hide 0s linear 3.4s forwards;
+}
+
+/* The artwork is painted: the real timings start now (new animation names, so they start afresh). */
+.rk-splash-live .rk-splash {
+  animation:
+    rk-splash-auto-out 0.4s ease 1.4s forwards,
+    rk-splash-auto-hide 0s linear 1.8s forwards;
+}
+
+/* A touch, click, scroll or key, or an artwork not ready in time: fade at once. */
+.rk-splash-dismiss .rk-splash.rk-splash {
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.22s ease,
+    visibility 0s linear 0.22s;
+}
+
+.rk-splash__fill,
+.rk-splash__art,
+.rk-splash__glow {
+  position: absolute;
+  inset: 0;
+}
+
+.rk-splash__fill,
+.rk-splash__art {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  max-inline-size: none;
+}
+
+/* The same artwork, blurred and dimmed, behind the sides the artwork leaves. */
+.rk-splash__fill {
+  inset: -8%;
+  inline-size: 116%;
+  block-size: 116%;
+  object-fit: cover;
+  filter: blur(36px) saturate(1.05) brightness(0.62);
+  animation: rk-splash-late-fade 0.6s ease 1s both;
+
+  .rk-splash-live & {
+    animation: rk-splash-fade 0.6s ease 0.1s both;
+  }
+}
+
+/* The artwork, whole. */
+.rk-splash__art {
+  object-fit: contain;
+  object-position: center;
+  animation: rk-splash-late-fade 0.6s ease 1s both;
+
+  .rk-splash-live & {
+    animation: rk-splash-settle 0.7s var(--rk-splash-ease) 0.1s both;
+  }
+}
+
+/* Gold light over it: a breathing glow around the logo, and one soft sweep. */
+.rk-splash__glow {
+  mix-blend-mode: screen;
+  background: radial-gradient(
+    32% 20% at 50% 34%,
+    rgb(255 214 140 / 34%) 0%,
+    rgb(255 214 140 / 10%) 55%,
+    transparent 100%
+  );
+  opacity: 0;
+
+  .rk-splash-live & {
+    animation: rk-splash-breathe 1.2s ease-in-out 0.35s both;
+  }
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: -10% -60%;
+    background: linear-gradient(
+      100deg,
+      transparent 40%,
+      rgb(255 236 190 / 22%) 50%,
+      transparent 60%
+    );
+    transform: translateX(-60%);
+  }
+
+  .rk-splash-live &::after {
+    animation: rk-splash-sweep 0.9s ease-in-out 0.45s both;
+  }
+
+  [dir='rtl'] &::after {
+    transform: translateX(60%);
+  }
+
+  /* `dir` and the class are both on <html>: one compound selector. */
+  [dir='rtl'].rk-splash-live &::after {
+    animation-name: rk-splash-sweep-rtl;
+  }
+}
+
+/* ---------- Reduced motion: a still screen, no fades ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .rk-splash *,
+  .rk-splash *::before,
+  .rk-splash *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .rk-splash__glow {
+    display: none;
+  }
+
+  .rk-splash-dismiss .rk-splash.rk-splash {
+    transition: none;
+  }
+
+  .rk-splash-live .rk-splash {
+    animation:
+      rk-splash-auto-out 0s linear 1.2s forwards,
+      rk-splash-auto-hide 0s linear 1.2s forwards;
+  }
+}
+
+@keyframes rk-splash-auto-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes rk-splash-auto-hide {
+  to {
+    visibility: hidden;
+  }
+}
+
+/* The fallback's own copies (a different name starts afresh when `.rk-splash-live` arrives). */
+@keyframes rk-splash-late-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes rk-splash-late-hide {
+  to {
+    visibility: hidden;
+  }
+}
+
+@keyframes rk-splash-late-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes rk-splash-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes rk-splash-settle {
+  from {
+    opacity: 0;
+    transform: scale(1.025);
+  }
+}
+
+@keyframes rk-splash-breathe {
+  0% {
+    opacity: 0;
+  }
+
+  45% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0.55;
+  }
+}
+
+@keyframes rk-splash-sweep {
+  from {
+    transform: translateX(-60%);
+  }
+
+  to {
+    transform: translateX(60%);
+  }
+}
+
+@keyframes rk-splash-sweep-rtl {
+  from {
+    transform: translateX(60%);
+  }
+
+  to {
+    transform: translateX(-60%);
+  }
+}

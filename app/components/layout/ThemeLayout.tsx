@@ -15,6 +15,7 @@ import { MobileAccountSheet } from './MobileAccountSheet';
 import { WhatsAppFloat } from '../common/WhatsAppFloat';
 import { MobileBottomBar } from './MobileBottomBar';
 import { MobilePageTitleBar } from './MobilePageTitleBar';
+import { RuknSplash } from './RuknSplash';
 import { useRuknChrome } from '../../hooks/useRuknChrome';
 import { fillComponentTranslations, type ComponentLang } from '../../lib/componentTranslations';
 
@@ -215,6 +216,9 @@ export function ThemeLayout({ children }: ThemeLayoutProps) {
 
   return (
     <>
+      {/* The opening screen (first page of a visit, artwork uploaded, Rukn look). First in
+          the HTML so it is in the first paint; it covers the page, never replaces it. */}
+      <RuknSplash />
       <div
         className={`app-inner flex flex-col min-h-full product-card-img--${imgRatio}${squarePhotos}${ruknTheme}`}
         suppressHydrationWarning
