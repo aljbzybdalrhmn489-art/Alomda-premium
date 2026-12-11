@@ -174,9 +174,14 @@ describe('LuxuryBrands', () => {
   });
 });
 
-describe('local preview layout (preview/rukn-home.layout.json)', () => {
+// `preview/` is a developer's local preview (git-ignored): checked when present, skipped in a
+// clean checkout or CI, which do not have it.
+const previewLayout = resolve(__dirname, '../../../preview/rukn-home.layout.json');
+describe.skipIf(!existsSync(previewLayout))('local preview layout (preview/rukn-home.layout.json)', () => {
   const root = resolve(__dirname, '../../..');
-  const template = JSON.parse(readFileSync(resolve(root, 'preview/rukn-home.layout.json'), 'utf8'));
+  const template = existsSync(previewLayout)
+    ? JSON.parse(readFileSync(previewLayout, 'utf8'))
+    : { layout: [], settings: {} };
   const manifest = JSON.parse(readFileSync(resolve(root, 'twilight.json'), 'utf8'));
   const router = readFileSync(resolve(root, 'app/router.tsx'), 'utf8');
 
