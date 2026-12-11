@@ -2,6 +2,7 @@ import { defineConfig } from 'vite';
 import { twilightReact } from '@salla.sa/twilight-theme-engine/vite';
 import { visualizer } from 'rollup-plugin-visualizer';
 import path from 'path';
+import { productionApiGuard } from './app/lib/apiBaseGuard';
 
 export default defineConfig(async () => ({
   plugins: [
@@ -10,6 +11,9 @@ export default defineConfig(async () => ({
     ...(await twilightReact({
       localesDir: './locales',
     })),
+    // Production guard: a build never bakes in a local / private store API base
+    // (e.g. the demo-data mock a developer points `pnpm dev` at). `vite build` only.
+    productionApiGuard(),
     visualizer({
       open: false,
       gzipSize: true,
