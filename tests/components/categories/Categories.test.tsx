@@ -1,6 +1,6 @@
 import React from 'react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render } from '@testing-library/react';
+import { render, fireEvent } from '@testing-library/react';
 import type { Category } from '@salla.sa/twilight-theme-engine/types';
 import {
   CategoriesPage,
@@ -113,6 +113,40 @@ describe('CategoriesPage', () => {
     // A category without its own Salla icon gets the brand sprig.
     expect(container.querySelectorAll('.rk2-catcard__icon')).toHaveLength(1);
     expect(container.querySelectorAll('.rk2-catcard__sprig')).toHaveLength(1);
+  });
+
+  it('lays the cards out by count on tablets, and as one scrolling row (no desktop columns) on computers', () => {
+    const { container } = render(<CategoriesPage categories={tree} />);
+    const list = container.querySelector('ul.rk2-catgrid') as HTMLElement;
+    expect(list.style.getPropertyValue('--cols-md')).toBe('2');
+    // The computer row never wraps, so it takes no column count.
+    expect(list.style.getPropertyValue('--cols-lg')).toBe('');
+  });
+
+  it('can be dragged sideways with the mouse, and the click ending a drag opens nothing', () => {
+    const { container } = render(<CategoriesPage categories={tree} />);
+    const list = container.querySelector('ul.rk2-catgrid') as HTMLElement;
+    const link = list.querySelector('a') as HTMLElement;
+    fireEvent.pointerDown(list, { pointerType: 'mouse', button: 0, clientX: 300 });
+    fireEvent.pointerMove(list, { clientX: 200 });
+    expect(list.classList.contains('is-dragging')).toBe(true);
+    fireEvent.pointerUp(list, { clientX: 200 });
+    expect(list.classList.contains('is-dragging')).toBe(false);
+    const click = new MouseEvent('click', { bubbles: true, cancelable: true });
+    link.dispatchEvent(click);
+    expect(click.defaultPrevented).toBe(true);
+    // A plain click afterwards goes through.
+    const next = new MouseEvent('click', { bubbles: true, cancelable: true });
+    link.dispatchEvent(next);
+    expect(next.defaultPrevented).toBe(false);
+  });
+
+  it('leaves touch to the browser (native swipe), no drag state', () => {
+    const { container } = render(<CategoriesPage categories={tree} />);
+    const list = container.querySelector('ul.rk2-catgrid') as HTMLElement;
+    fireEvent.pointerDown(list, { pointerType: 'touch', button: 0, clientX: 300 });
+    fireEvent.pointerMove(list, { clientX: 100 });
+    expect(list.classList.contains('is-dragging')).toBe(false);
   });
 
   it("uses the merchant's title and intro", () => {

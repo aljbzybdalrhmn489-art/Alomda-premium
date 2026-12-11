@@ -19,9 +19,11 @@ const DRAG_THRESHOLD = 3;
  * `onClickCapture` swallows the trailing click so it doesn't activate a slide.
  *
  * `dragging` is true during a real drag: put `is-dragging` on the container
- * with it, and spread the rest (the handlers) onto the container.
+ * with it, and spread the rest (the handlers) onto the container. The
+ * container is a `<div>` by default; pass its element type for another one
+ * (`useDragScroll<HTMLUListElement>(listRef)` for a list).
  */
-export function useDragScroll(ref: RefObject<HTMLDivElement | null>) {
+export function useDragScroll<T extends HTMLElement = HTMLDivElement>(ref: RefObject<T | null>) {
   const state = useRef({
     active: false,
     startX: 0,
@@ -31,7 +33,7 @@ export function useDragScroll(ref: RefObject<HTMLDivElement | null>) {
   });
   const [dragging, setDragging] = useState(false);
 
-  const onPointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
+  const onPointerDown = (event: ReactPointerEvent<T>) => {
     const el = ref.current;
     if (!el || event.pointerType === 'touch' || event.button !== 0) return;
     state.current = {
@@ -43,7 +45,7 @@ export function useDragScroll(ref: RefObject<HTMLDivElement | null>) {
     };
   };
 
-  const onPointerMove = (event: ReactPointerEvent<HTMLDivElement>) => {
+  const onPointerMove = (event: ReactPointerEvent<T>) => {
     const el = ref.current;
     if (!el || !state.current.active) return;
     const delta = event.clientX - state.current.startX;
@@ -72,7 +74,7 @@ export function useDragScroll(ref: RefObject<HTMLDivElement | null>) {
     setDragging(false);
   };
 
-  const onClickCapture = (event: ReactMouseEvent<HTMLDivElement>) => {
+  const onClickCapture = (event: ReactMouseEvent<T>) => {
     if (!state.current.moved) return;
     state.current.moved = false;
     event.preventDefault();
@@ -80,7 +82,7 @@ export function useDragScroll(ref: RefObject<HTMLDivElement | null>) {
   };
 
   // A native image/link drag would cancel the pointer stream, so the slider never moves.
-  const onDragStart = (event: ReactDragEvent<HTMLDivElement>) => event.preventDefault();
+  const onDragStart = (event: ReactDragEvent<T>) => event.preventDefault();
 
   return {
     dragging,

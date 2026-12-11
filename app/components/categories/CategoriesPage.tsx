@@ -1,3 +1,4 @@
+import { useRef } from 'react';
 import type { CSSProperties } from 'react';
 import { useTranslation } from '@salla.sa/twilight-theme-engine/i18n';
 import { useTwilight } from '@salla.sa/twilight-theme-engine/providers';
@@ -9,6 +10,7 @@ import { RuknHeading } from '../home/rukn/RuknHeading';
 import { RuknHero } from '../home/rukn/RuknHero';
 import { RuknOffers } from '../home/rukn/RuknOffers';
 import { choice, flag, ids, rows, text } from '../home/rukn/fields';
+import { useDragScroll } from '../../hooks/useDragScroll';
 import { children } from './RuknCategoryBand';
 
 /** The theme settings this page reads (`twilight.json`, "صفحة التصنيفات"). */
@@ -154,7 +156,9 @@ function SubCategories({ parents }: { parents: Category[] }) {
  * The categories index (`/categories`, `app/routes/categories.tsx`):
  *  1. title and the merchant's intro line;
  *  2. every top-level category of the store, from Salla, in the store's order,
- *     as photo cards (a new category in Salla shows up here by itself);
+ *     as photo cards (a new category in Salla shows up here by itself): a
+ *     grid on phones and tablets, one row from `lg` that scrolls sideways
+ *     (mouse drag, touch, trackpad) instead of wrapping;
  *  3. the merchant's ads (any number, a slider when more than one);
  *  4. each main category's sub-categories;
  *  5. product rows from the store: offers, best sellers, latest, one category.
@@ -171,6 +175,8 @@ export function CategoriesPage({ categories }: { categories: Category[] }) {
   const slides = flag(settings.categories_ads_enabled, true) ? adSlides(settings) : [];
   const categoryId = ids(settings.categories_products_category)[0] ?? choice(settings.categories_products_category);
   const featured = categoryId ? flatten(categories).find((c) => matches(c, categoryId)) : undefined;
+  const row = useRef<HTMLUListElement>(null);
+  const { dragging, ...drag } = useDragScroll<HTMLUListElement>(row);
 
   return (
     <div className="rk2-catpage">
@@ -182,13 +188,10 @@ export function CategoriesPage({ categories }: { categories: Category[] }) {
 
         {items.length ? (
           <ul
-            className="rk2-catgrid"
-            style={
-              {
-                '--cols-md': gridColumns(items.length, [3, 2]),
-                '--cols-lg': gridColumns(items.length, [4, 5, 3, 6]),
-              } as CSSProperties
-            }
+            ref={row}
+            className={`rk2-catgrid${dragging ? ' is-dragging' : ''}`}
+            style={{ '--cols-md': gridColumns(items.length, [3, 2]) } as CSSProperties}
+            {...drag}
           >
             {items.map((c, i) => (
               <CategoryCard key={c.id} category={c} eager={i < 4} />

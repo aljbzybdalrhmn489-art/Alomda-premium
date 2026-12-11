@@ -1,4 +1,4 @@
-import { memo } from 'react';
+import { memo, useRef } from 'react';
 import { useTranslation } from '@salla.sa/twilight-theme-engine/i18n';
 import { useQuery } from '@tanstack/react-query';
 import { category } from '@salla.sa/twilight-theme-engine/api/category';
@@ -6,6 +6,7 @@ import type { Category } from '@salla.sa/twilight-theme-engine/types';
 import { Link } from '@salla.sa/twilight-theme-engine/common';
 import { getCdnImageUrl } from '@salla.sa/twilight-theme-engine/utils/cdn-image';
 import { blockLimit } from '../../../lib/blockLimit';
+import { useDragScroll } from '../../../hooks/useDragScroll';
 import { choice, enabled, flag, ids, text } from './fields';
 import { RuknHeading } from './RuknHeading';
 
@@ -69,13 +70,17 @@ export function pickCategories(
  * dashboard shows up here as is. A category without an image shows its icon
  * (or first letter) on a quiet ivory tile, never a stock photo.
  * An optional first tile opens the full categories page (`/categories`).
- * Swipeable row on phones, a grid from `lg`. Loading shows skeleton tiles; no
+ * One row at every width: swiped on touch screens, dragged with the mouse or
+ * scrolled sideways on a computer (scrollbar hidden), never wrapping onto a
+ * second line however many categories there are. Loading shows skeleton tiles; no
  * categories (or a failed request) hides the block.
  * Styling: `06-brand/rukn.scss` (`.rk2-cats`).
  */
 export const RuknCategories = memo(function RuknCategories({ data }: RuknCategoriesProps) {
   const { t } = useTranslation();
   const { data: list, isPending, isError } = useQuery(category.queries.list());
+  const row = useRef<HTMLUListElement>(null);
+  const { dragging, ...drag } = useDragScroll<HTMLUListElement>(row);
   const items = pickCategories(
     list,
     choice(data.source) || 'all',
@@ -101,7 +106,7 @@ export const RuknCategories = memo(function RuknCategories({ data }: RuknCategor
           ))}
         </ul>
       ) : (
-        <ul className="rk2-cats__list">
+        <ul ref={row} className={`rk2-cats__list${dragging ? ' is-dragging' : ''}`} {...drag}>
           {allTile && (
             <li className="rk2-cats__item rk2-cats__item--all">
               <Link to="/categories" className="rk2-cats__link">

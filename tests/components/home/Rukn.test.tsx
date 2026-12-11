@@ -1,6 +1,6 @@
 import React from 'react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render } from '@testing-library/react';
+import { render, fireEvent } from '@testing-library/react';
 import type { Category } from '@salla.sa/twilight-theme-engine/types';
 import { RuknHero } from '../../../app/components/home/rukn/RuknHero';
 import { RuknFeatures } from '../../../app/components/home/rukn/RuknFeatures';
@@ -120,6 +120,22 @@ describe('RuknCategories', () => {
     expect(container.querySelector('img')?.getAttribute('src')).toBe('p.jpg');
     // No image: the category icon, never a stock photo.
     expect(container.querySelector('.rk2-cats__icon.sicon-star')).not.toBeNull();
+  });
+
+  it('is one row that can be dragged sideways with the mouse; the click ending a drag opens nothing', () => {
+    const { container } = render(<RuknCategories data={{}} />);
+    const list = container.querySelector('ul.rk2-cats__list') as HTMLElement;
+    fireEvent.pointerDown(list, { pointerType: 'mouse', button: 0, clientX: 300 });
+    fireEvent.pointerMove(list, { clientX: 180 });
+    expect(list.classList.contains('is-dragging')).toBe(true);
+    fireEvent.pointerUp(list, { clientX: 180 });
+    const click = new MouseEvent('click', { bubbles: true, cancelable: true });
+    (list.querySelector('a') as HTMLElement).dispatchEvent(click);
+    expect(click.defaultPrevented).toBe(true);
+    // Touch keeps the browser's own swipe.
+    fireEvent.pointerDown(list, { pointerType: 'touch', button: 0, clientX: 300 });
+    fireEvent.pointerMove(list, { clientX: 100 });
+    expect(list.classList.contains('is-dragging')).toBe(false);
   });
 
   it('leads with an "all categories" tile by default, and hides when switched off', () => {
