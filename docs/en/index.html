@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Alomda Premium theme guide</title>
+    <meta name="description" content="User guide for the Alomda Premium Salla theme: installing, setting up, settings and home page sections.">
+    <meta name="theme-color" content="#3b1f4f">
+    <link rel="alternate" hreflang="ar" href="../ar/index.html">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&amp;family=Cormorant+Garamond:wght@600&amp;display=swap">
+    <link rel="stylesheet" href="../assets/guide.css">
+  </head>
+  <body>
+    <a class="skip" href="#content">Skip to content</a>
+    <header class="topbar">
+      <div class="topbar__inner">
+        <a class="brand" href="../index.html" aria-label="Guide home">
+          <span class="brand__mark" aria-hidden="true">A</span>
+          <span class="brand__name"><span lang="en" dir="ltr">Alomda Premium</span><span class="brand__sub">User guide</span></span>
+        </a>
+        <a class="lang" href="../ar/index.html" hreflang="ar" lang="ar">العربية</a>
+      </div>
+    </header>
+    <main class="page">
+      <article id="content" class="doc">
+<h1 id="alomda-premium-theme-guide">Alomda Premium theme guide</h1>
+<p>A custom theme for Salla stores, built Arabic-first with English support.</p>
+<ul>
+<li><strong>Theme type:</strong> React theme for the Salla platform (Salla Twilight).</li>
+<li><strong>Guide last updated:</strong> December 13, 2026.</li>
+<li><strong>Theme version:</strong> set by Salla when the theme is published, and shown on the theme&#39;s page in the store dashboard.</li>
+<li><a href="../ar/index.html" hreflang="ar" lang="ar">النسخة العربية</a></li>
+</ul>
+<p>The theme&#39;s settings are labelled in Arabic in the Salla dashboard. This guide gives each label in English, with the Arabic label in quotes where it helps you find it.</p>
+<h2 id="contents">Contents</h2>
+<ol>
+<li><a href="#about-the-theme">About the theme</a></li>
+<li><a href="#features">Features</a></li>
+<li><a href="#preparing-the-store">Preparing the store</a></li>
+<li><a href="#installing-and-setting-up">Installing and setting up</a></li>
+<li><a href="#look-colours-and-fonts">Look, colours and fonts</a></li>
+<li><a href="#header">Header</a></li>
+<li><a href="#opening-screen">Opening screen</a></li>
+<li><a href="#footer-and-whatsapp-button">Footer and WhatsApp button</a></li>
+<li><a href="#mobile-and-responsive-layout">Mobile and responsive layout</a></li>
+<li><a href="#home-page">Home page</a></li>
+<li><a href="#categories-page">Categories page</a></li>
+<li><a href="#products-and-the-product-page">Products and the product page</a></li>
+<li><a href="#cart">Cart</a></li>
+<li><a href="#customer-account-and-login">Customer account and login</a></li>
+<li><a href="#faq-and-troubleshooting">FAQ and troubleshooting</a></li>
+<li><a href="#known-limitations">Known limitations</a></li>
+<li><a href="#support">Support</a></li>
+</ol>
+<h2 id="about-the-theme">About the theme</h2>
+<p>Alomda Premium is a theme for Salla stores with two looks:</p>
+<ul>
+<li><strong>The Rukn Rawai Al Khaleej look</strong> («ركن روائع الخليج»), the default: royal purple with gold accents, and the Cairo font.</li>
+<li><strong>The classic look:</strong> follows the store colour and font chosen in the Salla dashboard.</li>
+</ul>
+<p>The merchant arranges the home page sections in the theme&#39;s customization page in the Salla dashboard. All products, prices, categories, brands and articles are read directly from the store&#39;s data in Salla. The theme adds no products or demo data.</p>
+<h2 id="features">Features</h2>
+<p>Every feature below exists in the theme&#39;s code:</p>
+<ul>
+<li><strong>Arabic first, with English:</strong> the theme&#39;s translations are in <code>locales/ar.json</code> and <code>locales/en.json</code>, and the layout supports both directions (right-to-left and left-to-right).</li>
+<li><strong>Two selectable looks:</strong> Rukn Rawai Al Khaleej and classic, for the header, the footer and the phone bottom bar.</li>
+<li><strong>27 home page sections</strong> of the theme&#39;s own, plus the built-in Salla sections the theme enables. Details in <a href="#home-page">Home page</a>.</li>
+<li><strong>An optional opening screen:</strong> shown once per visit, with an image the merchant uploads.</li>
+<li><strong>A floating WhatsApp button:</strong> shown only with a valid number in international form.</li>
+<li><strong>A phone bottom bar</strong> with five tabs.</li>
+<li><strong>A dedicated categories page</strong> (<code>/categories</code>) with ads and product rows.</li>
+<li><strong>A customer account home page</strong> (<code>/account/home</code>) summarizing orders, wallet and wishlist.</li>
+<li><strong>Barcode search with the camera</strong> in the search section at the top of the home page. It can be turned off.</li>
+<li><strong>A &quot;Discounts ending soon&quot; section</strong> that uses the discount end date recorded in Salla.</li>
+<li><strong>Respects the visitor&#39;s &quot;reduce motion&quot; setting:</strong> automatic movement stops in the animated sections.</li>
+</ul>
+<h2 id="preparing-the-store">Preparing the store</h2>
+<p>The theme only shows the store&#39;s real data. Prepare the following in the Salla dashboard before activating it:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>What you need</th>
+<th>Where it appears in the theme</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Store logo</td>
+<td>Header and footer. Without one, the store name shows as a text logo automatically</td>
+</tr>
+<tr>
+<td>Categories with images</td>
+<td>Categories page, the &quot;Shop by category&quot; section, the phone bar</td>
+</tr>
+<tr>
+<td>Products with clear images</td>
+<td>Every product section and listing page</td>
+</tr>
+<tr>
+<td>Brands with logos</td>
+<td>The brands section and the brands page</td>
+</tr>
+<tr>
+<td>Store menus (main and footer)</td>
+<td>Main menu and footer links</td>
+</tr>
+<tr>
+<td>WhatsApp number in international form</td>
+<td>Floating WhatsApp button and footer</td>
+</tr>
+<tr>
+<td>Official store details (phone, commercial registration)</td>
+<td>Footer</td>
+</tr>
+<tr>
+<td>End dates on discounts</td>
+<td>The &quot;Discounts ending soon&quot; section</td>
+</tr>
+<tr>
+<td>Product SKU or barcode codes</td>
+<td>Barcode search</td>
+</tr>
+<tr>
+<td>The &quot;Delivery location&quot; feature in Salla settings</td>
+<td>The &quot;Choose delivery location&quot; strip</td>
+</tr>
+<tr>
+<td>Blog articles</td>
+<td>The blog section</td>
+</tr>
+</tbody></table></div>
+<p><strong>Note:</strong> a section that finds no data hides itself and shows no placeholder content. For example, the discounts section hides when no discount has an end date.</p>
+<h2 id="installing-and-setting-up">Installing and setting up</h2>
+<ol>
+<li>In your Salla store dashboard open <strong>المتجر وقنوات البيع ← تصميم المتجر</strong> (Store and sales channels → Store design).</li>
+<li>Install Alomda Premium once it is available to your store. How it becomes available depends on how it is published on Salla.</li>
+<li>Open the theme&#39;s customization page and start with the general settings: header, look and footer.</li>
+<li>Add and order the home page sections. See <a href="#home-page">Home page</a>.</li>
+<li>If you want the opening screen, upload its image. It does not show without one.</li>
+<li>Check the store on a phone and a computer, and in Arabic and English if the store is multilingual.</li>
+</ol>
+<p>If you add no home page sections, the home page shows the store&#39;s newest products automatically.</p>
+<h2 id="look-colours-and-fonts">Look, colours and fonts</h2>
+<h3 id="choosing-the-look">Choosing the look</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Options</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Header layout («تخطيط رأس الصفحة»)</td>
+<td>Lite, Default</td>
+<td>Lite</td>
+</tr>
+<tr>
+<td>Header look, lite layout («مظهر رأس الصفحة»)</td>
+<td>Rukn Rawai Al Khaleej, Classic</td>
+<td>Rukn Rawai Al Khaleej</td>
+</tr>
+<tr>
+<td>Footer look («مظهر الفوتر»)</td>
+<td>Rukn Rawai Al Khaleej, Classic</td>
+<td>Rukn Rawai Al Khaleej</td>
+</tr>
+<tr>
+<td>Phone bottom bar look («مظهر شريط التنقل السفلي في الجوال»)</td>
+<td>Rukn Rawai Al Khaleej, Classic (white)</td>
+<td>Rukn Rawai Al Khaleej</td>
+</tr>
+</tbody></table></div>
+<ul>
+<li>The Rukn header look works with the <strong>lite layout</strong> only. Choosing the &quot;Default&quot; layout means the classic header.</li>
+<li>If the footer or bottom bar look was never saved, it follows the header look, so the store stays consistent.</li>
+</ul>
+<h3 id="colours-and-fonts">Colours and fonts</h3>
+<ul>
+<li><strong>With the Rukn Rawai Al Khaleej look:</strong> the theme applies its own identity to the whole page. The primary colour is royal purple <code>#3b1f4f</code> with gold <code>#c9a25a</code>, and the font is Cairo. These replace the primary colour and font chosen in the Salla dashboard.</li>
+<li><strong>With the classic look:</strong> the primary colour and font chosen in the Salla dashboard apply to the store&#39;s elements and Salla&#39;s components. Some identity touches in the theme&#39;s own sections keep their fixed colours.</li>
+<li>The theme loads the Cairo, El Messiri and Cormorant Garamond fonts from Google Fonts.</li>
+</ul>
+<h2 id="header">Header</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Header layout</td>
+<td>Lite: logo centred and a menu button. Default: top bar (links, language, currency) and a horizontal menu</td>
+</tr>
+<tr>
+<td>Show the store name as a text logo</td>
+<td>Writes the brand name in the display font in place of the logo image</td>
+</tr>
+<tr>
+<td>Text logo, Latin line and tagline</td>
+<td>The text logo&#39;s lines. The store name is used if the text is left empty</td>
+</tr>
+<tr>
+<td>Show the store logo above the text logo</td>
+<td>Adds the logo image as a small mark</td>
+</tr>
+<tr>
+<td>Main menu on one line with &quot;More&quot;</td>
+<td>Links that don&#39;t fit move into a &quot;More&quot; menu</td>
+</tr>
+<tr>
+<td>Show store info below the main bar</td>
+<td>Name, description and social links (lite layout only)</td>
+</tr>
+<tr>
+<td>Store info on the home page only</td>
+<td>When off, it shows on every page</td>
+</tr>
+<tr>
+<td>Sticky main menu</td>
+<td>Best turned off if the menu is long</td>
+</tr>
+<tr>
+<td>Dark top bar</td>
+<td>Colour of the top bar</td>
+</tr>
+<tr>
+<td>Show important page links</td>
+<td>Such as the landing page, the blog and info pages</td>
+</tr>
+</tbody></table></div>
+<h2 id="opening-screen">Opening screen</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Show the opening screen on first visit («عرض شاشة الافتتاح عند أول دخول»)</td>
+<td>On by default, but it only works once an image is uploaded</td>
+</tr>
+<tr>
+<td>Opening screen image («صورة شاشة الافتتاح»)</td>
+<td>A high-quality portrait image is best, such as 1080×1920</td>
+</tr>
+</tbody></table></div>
+<p>What it actually does:</p>
+<ul>
+<li>Shows once per visit, for about two seconds, then moves on to the store automatically.</li>
+<li>Closes at the first touch, click, key press or scroll, and never blocks browsing.</li>
+<li>If the image can&#39;t load, it is skipped at once.</li>
+<li>Doesn&#39;t show inside the store&#39;s mobile app.</li>
+<li>Shows the whole image without cropping. On wide screens the sides are filled with a blurred copy of it.</li>
+</ul>
+<h2 id="footer-and-whatsapp-button">Footer and WhatsApp button</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Footer look</td>
+<td>Rukn Rawai Al Khaleej or classic</td>
+</tr>
+<tr>
+<td>Dark mode</td>
+<td>For the classic footer</td>
+</tr>
+<tr>
+<td>Important links (Rukn footer)</td>
+<td>Up to 12 links. If left empty, the links of the footer menu («القائمة السفلية») from the Salla dashboard show</td>
+</tr>
+<tr>
+<td>Footer phone number</td>
+<td>The store&#39;s number from Salla is used if left empty</td>
+</tr>
+<tr>
+<td>Store WhatsApp number</td>
+<td>International form without + or leading zeros, such as 9665XXXXXXXX</td>
+</tr>
+<tr>
+<td>Floating WhatsApp button</td>
+<td>Shown only with a valid number, and never on the cart page</td>
+</tr>
+<tr>
+<td>WhatsApp greeting</td>
+<td>Text pre-filled in the chat, which the customer can edit</td>
+</tr>
+<tr>
+<td>Address and commercial registration number</td>
+<td>The registration number shows from Salla settings automatically if recorded there</td>
+</tr>
+<tr>
+<td>Show store promises, and store promises</td>
+<td>Up to 4. Only what the merchant writes is shown</td>
+</tr>
+<tr>
+<td>City skyline above the bottom edge</td>
+<td>Decoration of the Rukn footer</td>
+</tr>
+</tbody></table></div>
+<p>The WhatsApp button accepts a number in international form or a <code>wa.me</code> link. <strong>A local number starting with zero is not accepted</strong>, so the button stays hidden rather than open the wrong chat.</p>
+<h2 id="mobile-and-responsive-layout">Mobile and responsive layout</h2>
+<ul>
+<li><strong>A bottom bar</strong> on small screens, with five tabs: Home, Search, Categories, Cart and Account.</li>
+<li><strong>An &quot;Offers&quot; tab in place of &quot;Search&quot;:</strong> a setting that opens the discounts page. Search stays at the top of the home page.</li>
+<li><strong>Sticky add-to-cart and quantity bar</strong> at the bottom of the phone screen on the product page, above the bottom bar.</li>
+<li><strong>Respects the safe area</strong> at the top and bottom of the screen, including inside the store&#39;s mobile app.</li>
+<li><strong>Phone-specific images:</strong> several sections accept a separate phone image, such as the hero banner and the campaigns.</li>
+</ul>
+<h2 id="home-page">Home page</h2>
+<p>Sections are added and ordered in the theme&#39;s customization page. Many Rukn sections have a &quot;Show section&quot; switch to hide them without losing their settings.</p>
+<h3 id="rukn-rawai-al-khaleej-sections">Rukn Rawai Al Khaleej sections</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Section</th>
+<th>Main settings</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Home top: search and delivery location</td>
+<td>Search placeholder, delivery location strip, barcode button, quick links (categories or custom, up to 10)</td>
+</tr>
+<tr>
+<td>Hero banner</td>
+<td>Up to 8 slides with computer and phone images, text colour, autoplay and its interval</td>
+</tr>
+<tr>
+<td>Service strip</td>
+<td>Up to 6 items with an icon, title and text</td>
+</tr>
+<tr>
+<td>Shop by category</td>
+<td>All categories or selected ones in order, a maximum count, an &quot;All categories&quot; tile</td>
+</tr>
+<tr>
+<td>Campaign: banner and products</td>
+<td>Computer and phone images, texts and a button, three styles, products from a category, offers, best sellers, newest or selected</td>
+</tr>
+<tr>
+<td>Campaign list</td>
+<td>Up to 10 campaigns, each with its own image, texts and products</td>
+</tr>
+<tr>
+<td>Latest offers</td>
+<td>Product source, sort order, discount percentage, slider or grid, columns on phone and computer</td>
+</tr>
+<tr>
+<td>Ad cards</td>
+<td>Up to 4 cards, one or two columns on phones</td>
+</tr>
+<tr>
+<td>Discounts ending soon</td>
+<td>Window in days, maximum count, countdown</td>
+</tr>
+<tr>
+<td>Welcome screen</td>
+<td>Logo, name and tagline, up to 3 images, categories, shop and login buttons</td>
+</tr>
+</tbody></table></div>
+<h3 id="luxury-sections">Luxury sections</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Section</th>
+<th>Main settings</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Luxury hero</td>
+<td>Title and text, main, phone and accent images, two buttons</td>
+</tr>
+<tr>
+<td>Shop by category (luxury)</td>
+<td>Up to 8 categories with an image, title and link</td>
+</tr>
+<tr>
+<td>Curated products (luxury)</td>
+<td>Source: best sellers, newest, top rated, a category or selected; count; background</td>
+</tr>
+<tr>
+<td>Store promises (luxury)</td>
+<td>Up to 4 items</td>
+</tr>
+<tr>
+<td>Brand story (luxury)</td>
+<td>Image and its side, text and a button</td>
+</tr>
+<tr>
+<td>Curated brands (luxury)</td>
+<td>Up to 12 brands with a logo, name and link</td>
+</tr>
+</tbody></table></div>
+<h3 id="general-sections">General sections</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Section</th>
+<th>Main settings</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Enhanced animated images</td>
+<td>Up to 10 slides with an image or video, texts and a button; contained width; autoplay</td>
+</tr>
+<tr>
+<td>Animated images with text</td>
+<td>Up to 10 slides with the same fields</td>
+</tr>
+<tr>
+<td>Quick links</td>
+<td>Custom links (up to 100) or selected categories, scroll arrows</td>
+</tr>
+<tr>
+<td>Featured products</td>
+<td>Up to 4 product tabs</td>
+</tr>
+<tr>
+<td>Special offer and products</td>
+<td>A discounted product shown prominently, with product tabs</td>
+</tr>
+<tr>
+<td>Featured product and products</td>
+<td>Tabs, each with its featured product</td>
+</tr>
+<tr>
+<td>Animated products with a background</td>
+<td>Background image (1233×500), title and text, products, &quot;View all&quot; link</td>
+</tr>
+<tr>
+<td>Enhanced square images</td>
+<td>Up to 5 images with a title, description and link</td>
+</tr>
+<tr>
+<td>Brands</td>
+<td>Grid or moving strip, speed, count, &quot;View all brands&quot; button</td>
+</tr>
+<tr>
+<td>Custom testimonials</td>
+<td>Up to 30 reviews with a name, photo, rating and text</td>
+</tr>
+<tr>
+<td>Blog</td>
+<td>Title and description, background colour, selected articles</td>
+</tr>
+</tbody></table></div>
+<h3 id="built-in-salla-sections">Built-in Salla sections</h3>
+<p>The theme also enables these built-in Salla sections:</p>
+<ul>
+<li>Fixed banner</li>
+<li>Fixed products</li>
+<li>Products slider</li>
+<li>Photos slider</li>
+<li>Parallax background</li>
+<li>Testimonials</li>
+<li>Square photos</li>
+<li>Store features</li>
+<li>YouTube video</li>
+</ul>
+<p>Some of them are redesigned by the theme: the products slider, the photos slider and fixed products.</p>
+<h3 id="product-card-settings">Product card settings</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Options</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Product card shape</td>
+<td>Vertical (default), horizontal</td>
+</tr>
+<tr>
+<td>Product card image shape</td>
+<td>Follow the image (default), square 1:1, landscape 4:3, portrait 3:4</td>
+</tr>
+<tr>
+<td>Image fit in the item list section</td>
+<td>Cover, or the whole image (Contain)</td>
+</tr>
+<tr>
+<td>Vertical layout in the fixed products box</td>
+<td>On or off</td>
+</tr>
+<tr>
+<td>Show the &quot;All&quot; button on the home page</td>
+<td>On or off</td>
+</tr>
+</tbody></table></div>
+<h2 id="categories-page">Categories page</h2>
+<p>A dedicated page at <code>/categories</code>. The categories themselves come from your store&#39;s categories in Salla.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Page title and short description</td>
+<td>The default title is &quot;Categories&quot;. The description hides if left empty</td>
+</tr>
+<tr>
+<td>Show subcategories</td>
+<td>A &quot;Browse subcategories&quot; row for every category that has subcategories</td>
+</tr>
+<tr>
+<td>Ads</td>
+<td>A list of ads: several show as a slider, a single one as a fixed banner</td>
+</tr>
+<tr>
+<td>Rotate ads automatically, and ad duration</td>
+<td>3 to 15 seconds</td>
+</tr>
+<tr>
+<td>Single banner</td>
+<td>Used only when the ads list is empty</td>
+</tr>
+<tr>
+<td>&quot;Featured offers&quot;, &quot;Best sellers&quot; and &quot;New arrivals&quot;</td>
+<td>Rows of real products. The offers row hides without discounts</td>
+</tr>
+<tr>
+<td>Products from a category</td>
+<td>Choose a category to show its products, or leave empty to hide the row</td>
+</tr>
+<tr>
+<td>Brands page description</td>
+<td>Shown on the brands page with the Rukn look</td>
+</tr>
+</tbody></table></div>
+<h2 id="products-and-the-product-page">Products and the product page</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Breadcrumbs on the product page</td>
+<td>On or off</td>
+</tr>
+<tr>
+<td>Breadcrumbs on product listing pages</td>
+<td>On or off</td>
+</tr>
+<tr>
+<td>Enhanced add-to-cart notice</td>
+<td>A message confirming the product was added</td>
+</tr>
+<tr>
+<td>&quot;Notify me when available&quot; button on the card</td>
+<td>For sold-out products</td>
+</tr>
+<tr>
+<td>Sticky add-to-cart and quantity on phones</td>
+<td>On or off</td>
+</tr>
+<tr>
+<td>Product options in a collapsible panel</td>
+<td>For products with more than two options, on the product page and in the cart</td>
+</tr>
+<tr>
+<td>Show tags</td>
+<td>On or off</td>
+</tr>
+<tr>
+<td>Image fit in the product image slider</td>
+<td>Cover, or the whole image (Contain)</td>
+</tr>
+</tbody></table></div>
+<p>The product image gallery supports a full-screen view. YouTube videos embedded in a product description show as a thumbnail, and the player loads only when it is tapped.</p>
+<h2 id="cart">Cart</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Show &quot;You may also like&quot; below the cart</td>
+<td>Real products from the store, excluding those in the cart. Nothing is added automatically</td>
+</tr>
+<tr>
+<td>Suggestions source</td>
+<td>Best sellers, new arrivals or offers</td>
+</tr>
+<tr>
+<td>Payment, packaging and shipping texts</td>
+<td>A reassurance strip that shows only what the merchant writes</td>
+</tr>
+</tbody></table></div>
+<p>Removing a simple product from the cart shows a short note with an undo option.</p>
+<h2 id="customer-account-and-login">Customer account and login</h2>
+<ul>
+<li><strong>The &quot;My account&quot; home page</strong> (<code>/account/home</code>) shows cards for orders, wallet and wishlist, each opening its Salla page.<ul>
+<li>The wallet card shows only in stores that have wallets.</li>
+<li>Loyalty points show only when the loyalty feature is enabled.</li>
+</ul>
+</li>
+<li><strong>Login window image:</strong> shown at the top of the login window with the Rukn look. The theme&#39;s own drawing is used if left empty.</li>
+</ul>
+<h2 id="faq-and-troubleshooting">FAQ and troubleshooting</h2>
+<p><strong>The opening screen doesn&#39;t show.</strong></p>
+<ul>
+<li>Make sure it is on and its image is uploaded.</li>
+<li>It shows once per visit: close the browser tab and open the store again to see it.</li>
+<li>It doesn&#39;t show inside the mobile app.</li>
+</ul>
+<p><strong>The WhatsApp button doesn&#39;t show.</strong></p>
+<ul>
+<li>Enter the number in international form without + or leading zeros, such as 9665XXXXXXXX.</li>
+<li>Make sure &quot;Floating WhatsApp button&quot; is on.</li>
+<li>The button never shows on the cart page.</li>
+</ul>
+<p><strong>My store colour or font from Salla doesn&#39;t show.</strong></p>
+<p>The Rukn Rawai Al Khaleej look uses its own colours and the Cairo font in place of the Salla settings. Choose the classic look to use your own colours.</p>
+<p><strong>The &quot;Discounts ending soon&quot; section doesn&#39;t show.</strong></p>
+<p>It needs discounted products whose discount has an end date in Salla, within the number of days set in the section.</p>
+<p><strong>Barcode search doesn&#39;t find the product.</strong></p>
+<ul>
+<li>The scanner looks for the SKU, barcode, GTIN or MPN recorded for the product in Salla. A product without a code can&#39;t be found by scanning.</li>
+<li>The scanner needs camera permission from the browser.</li>
+</ul>
+<p><strong>The &quot;Choose delivery location&quot; strip doesn&#39;t show.</strong></p>
+<p>It shows only when the &quot;Delivery location&quot; feature is enabled in your Salla store settings.</p>
+<p><strong>The header shows the classic look although &quot;Rukn&quot; is chosen.</strong></p>
+<p>The Rukn header look works with the &quot;Lite&quot; layout only.</p>
+<p><strong>A home page section doesn&#39;t show.</strong></p>
+<ul>
+<li>Make sure its &quot;Show section&quot; switch is on.</li>
+<li>Make sure the section has real data: products, categories or offers.</li>
+</ul>
+<h2 id="known-limitations">Known limitations</h2>
+<ul>
+<li><strong>The Rukn look replaces the store&#39;s colour and font</strong> chosen in the Salla dashboard.</li>
+<li><strong>The Rukn header look</strong> is available with the lite layout only.</li>
+<li><strong>Fonts are loaded from Google Fonts.</strong></li>
+<li><strong>Some sections depend on data or features in Salla:</strong><ul>
+<li>discount end dates for the discounts section;</li>
+<li>product codes for barcode search;</li>
+<li>the delivery location feature;</li>
+<li>the loyalty feature;</li>
+<li>wallets.</li>
+</ul>
+</li>
+<li><strong>The barcode scanner</strong> needs a camera and browser permission. In browsers without a built-in barcode reader, the theme loads its own reader only when the scanner is opened.</li>
+<li><strong>The WhatsApp button doesn&#39;t accept local numbers</strong> starting with zero.</li>
+<li><strong>The categories page and the &quot;My account&quot; home page</strong> are additions of the theme. The store&#39;s other pages (checkout, orders and others) come from Salla.</li>
+</ul>
+<h2 id="support">Support</h2>
+<ul>
+<li><strong>WhatsApp:</strong> <a href="https://wa.me/966507302137" rel="noopener">https://wa.me/966507302137</a></li>
+<li>When you get in touch, include your store link and a description of the problem, with a screenshot if you can.</li>
+</ul>
+
+      </article>
+      <p class="footer">Alomda Premium guide · a theme for Salla stores</p>
+    </main>
+  </body>
+</html>
